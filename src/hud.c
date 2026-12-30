@@ -187,6 +187,12 @@ void msg_band(uint8_t row, const char *str, uint8_t fg)
     msg_dirty = true;
 }
 
+void msg_mark(uint8_t col, uint8_t row, uint8_t fg)
+{
+    put(&msg_grid[row][col], 0x10, fg, C_PANEL);
+    msg_dirty = true;
+}
+
 void msg_num(uint8_t col, uint8_t row, uint32_t val, uint8_t width, uint8_t fg)
 {
     char buf[11];

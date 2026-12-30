@@ -1,6 +1,7 @@
 #include <rp6502.h>
 #include <fcntl.h>
 #include <stdbool.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include "bg.h"
 #include "compounds.h"
@@ -144,8 +145,40 @@ static void title_level(void)
     msg_center(4, level->name, C_WHITE);
 }
 
+/* What fire does on the title: up and down choose. */
+static bool title_quit;
+
+static void title_choice(void)
+{
+    char t[] = "  START     QUIT  ";
+    if (!(game_timer & 16))
+        t[title_quit ? 10 : 0] = 0x10; /* an arrow */
+    msg_center(5, t, title_quit ? C_ORANGE : C_LGREEN);
+}
+
+/* Back to the monitor, or a launcher */
+static void quit(void)
+{
+    music_stop();
+    exit(0);
+}
+
+static uint8_t pause_choice;
+
+static void pause_draw(void)
+{
+    static const char *const item[] = {"     RESUME       ", "     END MISSION  ", "     QUIT GAME    "};
+    msg_band(0, "      PAUSED      ", C_GOLD);
+    for (uint8_t i = 0; i < 3; i++) {
+        msg_band(1 + i, item[i], i == pause_choice ? C_WHITE : C_GREY);
+        if (i == pause_choice)
+            msg_mark((MSG_COLS - 18) / 2 + 3, 1 + i, C_GOLD);
+    }
+}
+
 static void enter_title(void)
 {
+    title_quit = false;
     gstate = GS_TITLE;
     weather_init();
     game_timer = 0;
@@ -292,14 +325,19 @@ int main(void)
             camera_x += pan * 6;
             if (camera_x <= 0 || camera_x >= CAMERA_MAX_X)
                 pan = -pan;
-            msg_center(5, (game_timer & 32) ? "PRESS FIRE TO START" : "", C_LGREEN);
+            title_choice();
             enemies_render();
             compounds_render();
             if (in_pressed & (IN_LEFT | IN_RIGHT)) {
                 first_level = (uint8_t)((first_level + (in_pressed & IN_LEFT ? LEVEL_BANKS - 1 : 1)) % LEVEL_BANKS);
                 title_level();
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
+            } else if (in_pressed & (IN_UP | IN_DOWN)) {
+                title_quit = !title_quit;
+                sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
             } else if (in_pressed & (IN_FIRE | IN_START)) {
+                if (title_quit)
+                    quit();
                 enter_play();
             }
             break;
@@ -307,7 +345,9 @@ int main(void)
         case GS_PLAY:
             if (in_pressed & IN_START) {
                 gstate = GS_PAUSE;
-                msg_center(2, "PAUSED", C_WHITE);
+                pause_choice = 0;
+                msg_clear();
+                pause_draw();
                 break;
             }
             game_timer++;
@@ -333,9 +373,19 @@ int main(void)
             break;
 
         case GS_PAUSE:
-            if (in_pressed & IN_START) {
+            if (in_pressed & (IN_UP | IN_DOWN)) {
+                pause_choice = (uint8_t)((pause_choice + (in_pressed & IN_UP ? 2 : 1)) % 3);
+                pause_draw();
+                sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
+            } else if (in_pressed & (IN_FIRE | IN_START | IN_ROTATE)) {
+                if (!(in_pressed & IN_ROTATE) && pause_choice == 1) {
+                    enter_title();
+                    break;
+                }
+                if (!(in_pressed & IN_ROTATE) && pause_choice == 2)
+                    quit();
                 gstate = GS_PLAY;
-                msg_center(2, "", C_WHITE);
+                msg_clear();
             }
             break;
 

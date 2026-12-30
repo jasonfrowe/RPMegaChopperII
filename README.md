@@ -45,6 +45,8 @@ As pilot of the experimental **SuperChopper**, your mission is to:
 | **Turn (left / front / right)** | `X`, `K` or `C` | **B** / **C** / **X** / **L1** |
 | **Start / pause** | `Enter` / `P` | **Start** / **Select** |
 
+The pause has RESUME, END MISSION and QUIT GAME. On the title, up and down choose START or QUIT.
+
 ### How to play
 * **Pick a sector** on the title screen with left and right; the title flies over it. Press fire to start there.
 * **Open the prisons.** Each of the four compounds has a blast door marked with a red target. Shoot it, or turn to face the screen and drop a bomb on it. Bombs fall straight down, one at a time.

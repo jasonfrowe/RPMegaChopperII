@@ -33,6 +33,8 @@ void msg_text(uint8_t col, uint8_t row, const char *str, uint8_t fg);
 void msg_center(uint8_t row, const char *str, uint8_t fg);
 /* A centered line on a dark band the width of the screen. */
 void msg_band(uint8_t row, const char *str, uint8_t fg);
+/* An arrow on the band, before what's chosen. */
+void msg_mark(uint8_t col, uint8_t row, uint8_t fg);
 void msg_num(uint8_t col, uint8_t row, uint32_t val, uint8_t width, uint8_t fg);
 /* A line for a moment; when the time is up the whole box clears. */
 void msg_flash(const char *str, uint8_t fg, uint8_t frames);
