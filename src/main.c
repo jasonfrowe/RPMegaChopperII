@@ -167,12 +167,12 @@ static uint8_t pause_choice;
 
 static void pause_draw(void)
 {
-    static const char *const item[] = {"     RESUME       ", "     END MISSION  ", "     QUIT GAME    "};
+    static const char *const item[] = {"    RESUME        ", "    TITLE SCREEN  "};
     msg_band(0, "      PAUSED      ", C_GOLD);
-    for (uint8_t i = 0; i < 3; i++) {
+    for (uint8_t i = 0; i < 2; i++) {
         msg_band(1 + i, item[i], i == pause_choice ? C_WHITE : C_GREY);
         if (i == pause_choice)
-            msg_mark((MSG_COLS - 18) / 2 + 3, 1 + i, C_GOLD);
+            msg_mark((MSG_COLS - 18) / 2 + 2, 1 + i, C_GOLD);
     }
 }
 
@@ -335,7 +335,10 @@ int main(void)
             } else if (in_pressed & (IN_UP | IN_DOWN)) {
                 title_quit = !title_quit;
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
-            } else if (in_pressed & (IN_FIRE | IN_START)) {
+            } else if (in_pressed & IN_BACK) { /* it only points there: nobody leaves by accident */
+                title_quit = true;
+                sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
+            } else if (in_pressed & (IN_OK | IN_START)) {
                 if (title_quit)
                     quit();
                 enter_play();
@@ -374,16 +377,12 @@ int main(void)
 
         case GS_PAUSE:
             if (in_pressed & (IN_UP | IN_DOWN)) {
-                pause_choice = (uint8_t)((pause_choice + (in_pressed & IN_UP ? 2 : 1)) % 3);
+                pause_choice ^= 1;
                 pause_draw();
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
-            } else if (in_pressed & (IN_FIRE | IN_START | IN_ROTATE)) {
-                if (!(in_pressed & IN_ROTATE) && pause_choice == 1) {
-                    enter_title();
-                    break;
-                }
-                if (!(in_pressed & IN_ROTATE) && pause_choice == 2)
-                    quit();
+            } else if ((in_pressed & IN_OK) && pause_choice) {
+                enter_title();
+            } else if (in_pressed & (IN_OK | IN_START | IN_BACK)) { /* Start goes on, whatever is chosen */
                 gstate = GS_PLAY;
                 msg_clear();
             }

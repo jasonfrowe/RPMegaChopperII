@@ -42,10 +42,11 @@ As pilot of the experimental **SuperChopper**, your mission is to:
 | :--- | :--- | :--- |
 | **Fly** | Arrow keys / `W` `A` `S` `D` | D-pad / left stick |
 | **Fire cannon / drop bomb** | `Z`, `J` or `Space` | **A** / **R1** |
-| **Turn (left / front / right)** | `X`, `K` or `C` | **B** / **C** / **X** / **L1** |
-| **Start / pause** | `Enter` / `P` | **Start** / **Select** |
+| **Turn (left / front / right)** | `X`, `K` or `C` | **X** |
+| **Pause** | `Enter` / `P` / `Esc` | **Start** |
+| **Menus: choose, back** | `Enter`, `Esc` | **A**, **B** |
 
-The pause has RESUME, END MISSION and QUIT GAME. On the title, up and down choose START or QUIT.
+The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or QUIT.
 
 ### How to play
 * **Pick a sector** on the title screen with left and right; the title flies over it. Press fire to start there.

@@ -9,7 +9,9 @@
 #define IN_RIGHT 0x0008
 #define IN_FIRE 0x0010
 #define IN_ROTATE 0x0020
-#define IN_START 0x0040
+#define IN_START 0x0040 /* Pauses, and goes on */
+#define IN_OK 0x0080    /* On the menus: chooses */
+#define IN_BACK 0x0100  /* On the menus: back */
 
 extern uint16_t in_held;
 extern uint16_t in_pressed; /* Went down this frame */

@@ -4,8 +4,11 @@ A helicopter rescue game for the Picocomputer 6502.
                  Keyboard       Gamepad
 Fly              Arrows / WASD  D-pad / left stick
 Fire / bomb      Z / J / Space  A (or R1)
-Turn             X / K / C      B (or C / X / L1)
-Start / pause    Enter / P      Start / Select
+Turn             X / K / C      X
+Pause            Enter / P /Esc Start
+Menus            Enter, Esc     A, B
+
+The pause has the way to the title, and the title has QUIT.
 
 HOW TO PLAY
 On the title screen, left and right pick the sector to start in.

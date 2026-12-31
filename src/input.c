@@ -23,14 +23,16 @@ static const keymap_t keymap[] = {
     {HID_KEY_S, IN_DOWN},
     {HID_KEY_A, IN_LEFT},
     {HID_KEY_D, IN_RIGHT},
-    {HID_KEY_Z, IN_FIRE},
-    {HID_KEY_J, IN_FIRE},
-    {HID_KEY_SPACE, IN_FIRE},
+    {HID_KEY_Z, IN_FIRE | IN_OK},
+    {HID_KEY_J, IN_FIRE | IN_OK},
+    {HID_KEY_SPACE, IN_FIRE | IN_OK},
     {HID_KEY_X, IN_ROTATE},
     {HID_KEY_K, IN_ROTATE},
     {HID_KEY_C, IN_ROTATE},
-    {HID_KEY_ENTER, IN_START},
+    {HID_KEY_ENTER, IN_START | IN_OK},
     {HID_KEY_P, IN_START},
+    {HID_KEY_ESCAPE, IN_START | IN_BACK},
+    {HID_KEY_BACKSPACE, IN_BACK},
 };
 
 static const struct
@@ -39,14 +41,11 @@ static const struct
     uint8_t mask;
     uint16_t bits;
 } padmap[] = {
-    {2, GAMEPAD_BTN0_A, IN_FIRE},
+    {2, GAMEPAD_BTN0_A, IN_FIRE | IN_OK},
     {2, GAMEPAD_BTN0_R1, IN_FIRE},
-    {2, GAMEPAD_BTN0_B, IN_ROTATE},
-    {2, GAMEPAD_BTN0_C, IN_ROTATE},
+    {2, GAMEPAD_BTN0_B, IN_BACK},
     {2, GAMEPAD_BTN0_X, IN_ROTATE},
-    {2, GAMEPAD_BTN0_L1, IN_ROTATE},
     {3, GAMEPAD_BTN1_START, IN_START},
-    {3, GAMEPAD_BTN1_SELECT, IN_START},
 };
 
 void input_init(void)

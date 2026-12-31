@@ -8,7 +8,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(ART_PYTHON ${Python3_EXECUTABLE})
 
 add_executable(RPMegaChopperII)
-rp6502_map(RPMegaChopperII src/xram.h "XRAM_.*" "XRAM_IMG_.*|XRAM_SFX_DATA|XRAM_KEYBOARD|XRAM_GAMEPAD|XRAM_HUD|XRAM_MSG|XRAM_MAP_.*|XRAM_TILES_.*")
+rp6502_align(RPMegaChopperII "(?!(?:XRAM_IMG_.*|XRAM_SFX_DATA|XRAM_KEYBOARD|XRAM_GAMEPAD|XRAM_HUD|XRAM_MSG|XRAM_MAP_.*|XRAM_TILES_.*)$)(?:XRAM_.*)")
 
 # Helper function to convert indexed PNGs to 4bpp binary sprites/tiles
 # (an optional fifth argument is the bits per pixel, 4 if left out)
