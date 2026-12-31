@@ -26,6 +26,7 @@ typedef struct
     uint8_t frame, timer;
 } boom_t;
 
+uint8_t mg_life;
 static shot_t bullets[SPR_BULLET_COUNT];
 static shot_t bombs[SPR_BOMB_COUNT];
 static shot_t ebullets[SPR_EBULLET_COUNT];
@@ -211,7 +212,7 @@ void projectiles_update(void)
             b->vy += FLAK_GRAVITY;
         } else if (b->kind == EB_BOMB) {
             b->vy += JET_BOMB_GRAVITY;
-        } else if (b->kind == EB_MG && b->age > MG_LIFE) {
+        } else if (b->kind == EB_MG && b->age > mg_life) {
             b->active = false;
             continue;
         } else if (b->kind == EB_ROCKET) {
@@ -290,7 +291,8 @@ void projectiles_render(void)
     for (uint8_t i = 0; i < SPR_BULLET_COUNT; i++) {
         shot_t *b = &bullets[i];
         if (b->active)
-            spr_place(SPR_BULLET_START + i, XRAM_IMG_BULLET, PAL_FX, WH(8, 4), b->vx < 0 ? OPT4_FLIP : OPT4,
+            spr_place(SPR_BULLET_START + i,
+                      XRAM_IMG_BULLET + (b->vy > 0 ? 2 : (b->vy < 0 ? 3 : 0)) * BULLET_FRAME_BYTES, PAL_FX, WH(8, 4), b->vx < 0 ? OPT4_FLIP : OPT4,
                       FROM_SUB(b->x) - cam, FROM_SUB(b->y));
         else
             spr_hide(SPR_BULLET_START + i);

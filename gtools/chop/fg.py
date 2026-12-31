@@ -253,6 +253,11 @@ def bunker(c: Canvas, x0, rng, breached=False):
     # Roof slab and snow.
     c.box(bx0 - 4, by0 - 6, bx1 + 4, by0 + 1, 8, light=10, dark=7)
     c.snowcap(bx0 - 4, bx1 + 4, by0 - 6, thick=6, rng=rng)
+    door(c, x0, rng, breached)
+
+
+def door(c: Canvas, x0, rng, breached=False):
+    """A prison's blast door and the lamp over it; x0 is the compound's left edge."""
     # The blast door, DOOR_W x DOOR_H tiles, hazard frame.
     dx0 = x0 + DOOR_COL * T
     dx1 = dx0 + DOOR_W * T

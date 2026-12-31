@@ -1,0 +1,65 @@
+{
+ "items": [
+  {
+   "png": "images/level3/hover.png",
+   "w": 40,
+   "h": 16,
+   "bpp": 4,
+   "size": 640
+  },
+  {
+   "png": "images/level3/hovergun.png",
+   "w": 16,
+   "h": 16,
+   "bpp": 2,
+   "size": 512
+  },
+  {
+   "png": "images/level3/gunship.png",
+   "w": 40,
+   "h": 20,
+   "bpp": 4,
+   "size": 2400
+  },
+  {
+   "pad": 392
+  },
+  {
+   "png": "images/level3/far_tiles.png",
+   "w": 8,
+   "h": 8,
+   "max": 6848,
+   "size": 6848
+  },
+  {
+   "png": "images/level3/mid_tiles.png",
+   "w": 8,
+   "h": 8,
+   "max": 7168,
+   "size": 7168
+  },
+  {
+   "png": "images/level3/fg_tiles.png",
+   "w": 16,
+   "h": 16,
+   "max": 24576,
+   "size": 24576
+  },
+  {
+   "bin": "images/level3/far_map.bin",
+   "size": 1600
+  },
+  {
+   "bin": "images/level3/mid_map.bin",
+   "size": 1536
+  },
+  {
+   "bin": "images/level3/fg_map.bin",
+   "size": 2592
+  },
+  {
+   "bin": "images/level3/palettes.bin",
+   "size": 448
+  }
+ ]
+}

@@ -7,7 +7,7 @@
 
 #define SCREEN_W 320
 #define SCREEN_H 240
-#define HUD_H 16
+#define HUD_H 24
 
 #define SUBPIXEL_BITS 4
 #define ONE_PIXEL (1 << SUBPIXEL_BITS)
@@ -21,7 +21,7 @@
  * Landed, the skids rest on the snow's surface. */
 #define GROUND_Y (GROUND_LINE - CHOPPER_H + 1)
 #define GROUND_Y_SUB TO_SUB(GROUND_Y)
-#define CEILING_Y (HUD_H + 10)
+#define CEILING_Y 26 /* just under the status bar */
 #define CEILING_Y_SUB TO_SUB(CEILING_Y)
 
 /* Where things stand: the top row of their sprite. */
@@ -33,6 +33,8 @@
 #define HOME_PAD_MIN_X (HOME_PAD_X0 - 8)
 #define HOME_PAD_MAX_X (HOME_PAD_X1 - CHOPPER_W + 8)
 
+/* The left column of each prison, west to east: this level's. */
+extern uint8_t compound_cols[NUM_COMPOUNDS];
 /* A compound's door, in world pixels. */
 #define DOOR_X(i) ((int16_t)(compound_cols[i] + DOOR_COL) * 16)
 #define DOOR_TOP (GROUND_LINE - DOOR_H * 16)
@@ -70,8 +72,7 @@
 #define DIVE_SPEED 28
 
 #define MAX_CARGO 16
-#define HOSTAGES_PER_COMPOUND 16
-#define TOTAL_HOSTAGES (NUM_COMPOUNDS * HOSTAGES_PER_COMPOUND)
+#define TOTAL_HOSTAGES 64 /* in every level, shared out by level->hostages */
 #define STARTING_LIVES 3
 
 typedef enum
@@ -113,8 +114,6 @@ static inline bool rng_coin(void)
 }
 
 void add_score(uint16_t pts);
-void hiscore_load(void);
-void hiscore_save(void);
 
 /* World x to screen x. */
 static inline int16_t screen_x(int16_t wx)

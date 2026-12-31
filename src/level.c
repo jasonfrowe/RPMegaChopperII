@@ -1,5 +1,6 @@
 #include <rp6502.h>
 #include <fcntl.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include "bg.h"
 #include "game.h"
@@ -10,16 +11,21 @@
 /* Each level, then the same again harder each time round. */
 static const level_t levels[LEVEL_BANKS][2] = {
     {
-        {"ROM:level1.bin", "ROM:Stage1.vgm", "THE TUNDRA", {8 * 60, 6 * 60, 5 * 60, 5 * 60}, 3, 10},
-        {"ROM:level1.bin", "ROM:Stage1.vgm", "THE TUNDRA", {6 * 60, 5 * 60, 4 * 60, 4 * 60}, 2, 16},
+        {"ROM:level1.bin", "ROM:Stage1.vgm", "THE TUNDRA", {8 * 60, 6 * 60, 5 * 60, 5 * 60}, 3, 10, {16, 16, 16, 16}},
+        {"ROM:level1.bin", "ROM:Stage1.vgm", "THE TUNDRA", {6 * 60, 5 * 60, 4 * 60, 4 * 60}, 2, 16, {16, 16, 16, 16}},
     },
     {
-        {"ROM:level2.bin", "ROM:Stage2.vgm", "THE LAKES", {7 * 60, 5 * 60, 4 * 60, 4 * 60}, 2, 13},
-        {"ROM:level2.bin", "ROM:Stage2.vgm", "THE LAKES", {6 * 60, 4 * 60, 3 * 60, 3 * 60}, 1, 16},
+        {"ROM:level2.bin", "ROM:Stage2.vgm", "THE LAKES", {7 * 60, 5 * 60, 4 * 60, 4 * 60}, 2, 13, {16, 16, 16, 16}},
+        {"ROM:level2.bin", "ROM:Stage2.vgm", "THE LAKES", {6 * 60, 4 * 60, 3 * 60, 3 * 60}, 1, 16, {16, 16, 16, 16}},
+    },
+    {
+        {"ROM:level3.bin", "ROM:Stage3.vgm", "THE STRAIT", {6 * 60, 5 * 60, 4 * 60, 4 * 60}, 2, 11, {24, 20, 12, 8}},
+        {"ROM:level3.bin", "ROM:Stage3.vgm", "THE STRAIT", {5 * 60, 4 * 60, 3 * 60, 3 * 60}, 1, 16, {24, 20, 12, 8}},
     },
 };
 
 uint8_t level_theme;
+uint8_t compound_cols[NUM_COMPOUNDS];
 uint8_t level_lap;
 const level_t *level = &levels[0][0];
 
@@ -36,8 +42,22 @@ static void read_run(int fd, uint16_t addr, uint16_t n)
     }
 }
 
+/* The level's own enemies' code (overlay.ld), over the last level's. */
+static void load_code(uint8_t b)
+{
+    extern uint8_t __ovl_start[], __ovl_end[];
+    static char name[] = "ROM:code1.bin";
+    name[8] = (char)('1' + b);
+    int fd = open(name, O_RDONLY);
+    /* Without its code there is no game to go on with. */
+    if (fd < 0 || read(fd, __ovl_start, (size_t)(__ovl_end - __ovl_start)) <= 0)
+        exit(1);
+    close(fd);
+}
+
 static void load_bank(uint8_t b)
 {
+    load_code(b);
     /* Nothing shows while the tiles change: no sprites, and the three
      * layers' palettes cleared to transparent, so the screen is black
      * behind the text. */
@@ -65,6 +85,8 @@ void level_enter(uint8_t sector)
     level_theme = n % LEVEL_BANKS;
     level_lap = n / LEVEL_BANKS;
     level = &levels[level_theme][level_lap ? 1 : 0];
+    for (uint8_t i = 0; i < NUM_COMPOUNDS; i++)
+        compound_cols[i] = level_cols[level_theme][i];
     if (loaded != level_theme)
         load_bank(level_theme);
     bg_reset_doors();

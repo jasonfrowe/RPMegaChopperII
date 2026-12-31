@@ -18,10 +18,12 @@ enum
     SFX_HOSTAGE_DIE,
     SFX_WARNING,
     SFX_EXTEND,
+    SFX_ICE_CRACK,
+    SFX_ICE_BREAK,
     SFX_COUNT,
 };
 
-#define SFX_BLOB_SIZE 2772
+#define SFX_BLOB_SIZE 3322
 
 #ifdef SFX_OFFSETS
 static const uint16_t sfx_offsets[SFX_COUNT] = {
@@ -39,6 +41,8 @@ static const uint16_t sfx_offsets[SFX_COUNT] = {
     2213, /* HOSTAGE_DIE */
     2310, /* WARNING */
     2659, /* EXTEND */
+    2771, /* ICE_CRACK */
+    2940, /* ICE_BREAK */
 };
 #endif
 

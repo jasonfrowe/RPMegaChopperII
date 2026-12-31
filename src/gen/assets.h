@@ -20,21 +20,24 @@
 #define PAL_HUD 12
 #define PAL_LOGO 13
 #define PAL_COUNT 14
-/* Level 2's enemies use level 1's enemy slots. */
+/* The other levels' enemies use level 1's enemy slots. */
 #define PAL_JEEP PAL_TANK
 #define PAL_TURRET PAL_BALLOON
 #define PAL_WORM PAL_JET
+#define PAL_HOVER PAL_TANK
+#define PAL_GUNSHIP PAL_JET
 #define FAR_AURORA_FIRST 8 /* five entries the game rotates */
 #define MID_BEACON_INDEX 11
 #define AURORA_WAVE_N 10
 
 /* The levels, each a bank in ROM: ROM:level<N>.bin. */
-#define LEVEL_BANKS 2
+#define LEVEL_BANKS 3
 static const uint16_t aurora_waves[LEVEL_BANKS][AURORA_WAVE_N] = {
     {0x39E1, 0x52E2, 0x6423, 0x7DA6, 0x96EA, 0xC7F2, 0xA72B, 0x85E6, 0x6C64, 0x5322},
     {0x40A4, 0x7928, 0xA1EC, 0x8466, 0x96A8, 0xD7F5, 0xAF2C, 0x8D67, 0xA22B, 0x60E6},
+    {0x69ED, 0x6A2F, 0x7273, 0x72F7, 0x6BBB, 0x74BE, 0x6BFC, 0x7337, 0x7273, 0x6A2F},
 };
-static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C};
+static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C, 0x297C};
 #define MID_BEACON_OFF 0x1068
 
 /* Sprite sheets: frame size, frame count, bytes per frame (4bpp). */
@@ -44,7 +47,7 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C};
 #define CHOPPER_FRAME_BYTES 400
 #define HOSTAGES_W 16
 #define HOSTAGES_H 16
-#define HOSTAGES_FRAMES 7
+#define HOSTAGES_FRAMES 14
 #define HOSTAGES_FRAME_BYTES 128
 #define BOMB_W 8
 #define BOMB_H 8
@@ -52,7 +55,7 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C};
 #define BOMB_FRAME_BYTES 32
 #define BULLET_W 8
 #define BULLET_H 4
-#define BULLET_FRAMES 2
+#define BULLET_FRAMES 4
 #define BULLET_FRAME_BYTES 16
 #define EXPLOSION_W 32
 #define EXPLOSION_H 32
@@ -90,9 +93,14 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C};
 /* Level 1 */
 #define TANK_W 40
 #define TANK_H 20
-#define TANK_FRAMES 4
+#define TANK_FRAMES 2
 #define TANK_FRAME_BYTES 400
 #define TANK_OFS 0
+#define TANKGUN_W 20
+#define TANKGUN_H 20
+#define TANKGUN_FRAMES 8
+#define TANKGUN_FRAME_BYTES 100
+#define TANKGUN_OFS 800
 #define JET_W 40
 #define JET_H 16
 #define JET_FRAMES 2
@@ -106,9 +114,14 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C};
 /* Level 2 */
 #define JEEP_W 32
 #define JEEP_H 16
-#define JEEP_FRAMES 4
+#define JEEP_FRAMES 2
 #define JEEP_FRAME_BYTES 256
 #define JEEP_OFS 0
+#define JEEPGUN_W 16
+#define JEEPGUN_H 16
+#define JEEPGUN_FRAMES 8
+#define JEEPGUN_FRAME_BYTES 64
+#define JEEPGUN_OFS 512
 #define TURRET_W 32
 #define TURRET_H 24
 #define TURRET_FRAMES 3
@@ -129,6 +142,22 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C};
 #define MOUND_FRAMES 2
 #define MOUND_FRAME_BYTES 128
 #define MOUND_OFS 3688
+/* Level 3 */
+#define HOVER_W 40
+#define HOVER_H 16
+#define HOVER_FRAMES 2
+#define HOVER_FRAME_BYTES 320
+#define HOVER_OFS 0
+#define HOVERGUN_W 16
+#define HOVERGUN_H 16
+#define HOVERGUN_FRAMES 8
+#define HOVERGUN_FRAME_BYTES 64
+#define HOVERGUN_OFS 640
+#define GUNSHIP_W 40
+#define GUNSHIP_H 20
+#define GUNSHIP_FRAMES 6
+#define GUNSHIP_FRAME_BYTES 400
+#define GUNSHIP_OFS 1152
 
 /* Tile layers: room for this many tiles, whatever a level uses. */
 #define FAR_TILE 8
@@ -150,11 +179,11 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C};
 #define FG_MAP_ROWS 9
 #define FG_Y 96
 
-/* The world, the same in every level. */
+/* The world, the same in every level but for where the prisons stand. */
 #define WORLD_W_PX 4608
 #define GROUND_LINE 208 /* screen row of the ground's surface */
 #define NUM_COMPOUNDS 4
-static const uint8_t compound_cols[NUM_COMPOUNDS] = {16, 72, 136, 192};
+static const uint8_t level_cols[LEVEL_BANKS][NUM_COMPOUNDS] = {{16, 72, 136, 192}, {16, 72, 136, 192}, {16, 64, 144, 200}};
 #define DOOR_COL 5
 #define DOOR_W 2
 #define DOOR_H 2
@@ -173,10 +202,60 @@ static const uint8_t compound_cols[NUM_COMPOUNDS] = {16, 72, 136, 192};
 static const uint8_t door_intact[LEVEL_BANKS][DOOR_TILE_ROWS][DOOR_W] = {
     {{37, 38}, {67, 68}, {103, 104}},
     {{40, 41}, {70, 71}, {106, 107}},
+    {{32, 33}, {56, 57}, {84, 85}},
 };
 static const uint8_t door_breached[LEVEL_BANKS][DOOR_TILE_ROWS][DOOR_W] = {
     {{186, 187}, {188, 189}, {190, 191}},
     {{186, 187}, {188, 189}, {190, 191}},
+    {{170, 171}, {172, 173}, {174, 175}},
 };
+
+/* Thin ice: the tiles for two stages of cracks, one row, and for a
+ * hole, two rows, from the row of the surface. */
+#define ICE_ROW 7
+#define ICE_COLS 4
+#define ICE_TILES {{176, 177, 178, 179}, {180, 181, 182, 183}, {184, 185, 186, 187}, {188, 189, 189, 190}}
+
+/* Text: glyph codes (gtools/chop/text.py). Letters are at their ASCII codes, capitals only. */
+#define G_PERSON 1
+#define G_SEAT 2
+#define G_CHOPPER 3
+#define G_HOME 5
+#define G_LOST 6
+#define G_MAP_TOP 7
+#define G_MAP_FLOOR 8
+#define G_MAP_LEFT 9
+#define G_MAP_RIGHT 10
+#define G_MAP_TOP_LEFT 11
+#define G_MAP_TOP_RIGHT 12
+#define G_MAP_END_LEFT 13
+#define G_MAP_END_RIGHT 14
+#define G_BAR_TOP 15
+#define G_BAR_END 16
+#define G_SIDE_L 17
+#define G_SIDE_R 18
+#define G_CORNER_TL 19
+#define G_CORNER_TR 20
+#define G_CORNER_BL 21
+#define G_CORNER_BR 22
+#define G_HILLS 96
+#define HILL_CELLS 16
+/* The map's blips, 8x8, 2 bits per pixel, and their palettes. */
+#define BLIP_FRAMES 7
+#define BLIP_PRISON 0
+#define BLIP_HOME 1
+#define BLIP_CHOPPER 2
+#define BLIP_BORDER 3
+#define BLIP_PERSON 4
+#define BLIP_VEHICLE 5
+#define BLIP_FLYER 6
+#define BLIP_PAL_SHUT 0
+#define BLIP_PAL_OPEN 1
+#define BLIP_PAL_EMPTY 2
+#define BLIP_PAL_HOME 3
+#define BLIP_PAL_CHOPPER 4
+#define BLIP_PAL_FLASH 5
+#define BLIP_PAL_PERSON 6
+#define BLIP_PAL_ENEMY 7
 
 #endif /* ASSETS_H */

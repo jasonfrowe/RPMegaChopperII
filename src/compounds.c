@@ -4,6 +4,7 @@
 #include "game.h"
 #include "hostages.h"
 #include "hud.h"
+#include "level.h"
 #include "projectiles.h"
 #include "sfx.h"
 #include "sprites.h"
@@ -15,7 +16,7 @@ void compounds_init(void)
 {
     for (uint8_t i = 0; i < NUM_COMPOUNDS; i++) {
         compounds[i].breached = false;
-        compounds[i].hostages_remaining = HOSTAGES_PER_COMPOUND;
+        compounds[i].hostages_remaining = level->hostages[i];
         compounds[i].spawn_timer = 45;
     }
     bg_reset_doors();
@@ -25,7 +26,7 @@ uint8_t compounds_freed(void)
 {
     uint8_t n = 0;
     for (uint8_t i = 0; i < NUM_COMPOUNDS; i++)
-        n += HOSTAGES_PER_COMPOUND - compounds[i].hostages_remaining;
+        n += level->hostages[i] - compounds[i].hostages_remaining;
     return n;
 }
 

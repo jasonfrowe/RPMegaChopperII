@@ -4,6 +4,8 @@
 Writes, under images/:
   <sheet>.png           shared sprite sheets, frames side by side (indexed, 16 colors)
   logo.png              the title logo, 1 bit per pixel, in 64-pixel pieces
+  text.bin              the font, its icons, and a palette for each of its lines
+  blips.png             the map's blips, 2 bits per pixel
 and for each level, under images/level<N>/ (packed into ROM:level<N>.bin
 by tools/mklevel.py, and loaded into XRAM when the level starts):
   <enemy>.png           the level's enemy sprite sheets
@@ -37,7 +39,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from chop import boreal, boreal_sprites, far, fg, logo, mid, pal, sprites, tilemap  # noqa: E402
+from chop import boreal, boreal_sprites, far, fg, guns, logo, mid, pal, sprites, strait, strait_sprites, text, tilemap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "images"
@@ -51,13 +53,15 @@ FG_TILES = 192
 
 # Level 1's enemies (tank, jet, balloon), out of sprites.py; the rest of
 # sprites.py is shared by every level.
-LEVEL1_ENEMIES = ("tank", "jet", "balloon")
+LEVEL1_ENEMIES = ("tank", "tankgun", "jet", "balloon")
 
 LEVELS = [
     {"n": 1, "far": far.paint, "mid": mid.paint, "fg": fg.paint,
      "enemies": [s for s in sprites.SHEETS if s[0] in LEVEL1_ENEMIES]},
     {"n": 2, "far": boreal.far_paint, "mid": boreal.mid_paint, "fg": boreal.fg_paint,
      "enemies": boreal_sprites.SHEETS},
+    {"n": 3, "far": strait.far_paint, "mid": strait.mid_paint, "fg": strait.fg_paint,
+     "enemies": strait_sprites.SHEETS, "cols": strait.COLS},
 ]
 SHARED = [s for s in sprites.SHEETS if s[0] not in LEVEL1_ENEMIES]
 
@@ -92,7 +96,7 @@ def preview(out: Path, level, layers, sheets):
     rows = []
     bg = np.array([70, 80, 110])
     for name, w, h, frames, pn in sheets:
-        pp = np.array(pal.level_pal(level, pn))
+        pp = np.array(palette_of(level, pn))
         row = np.zeros((h + 4, (w + 4) * len(frames), 3), np.uint8)
         row[:] = bg
         for i, fr in enumerate(frames):
@@ -105,8 +109,17 @@ def preview(out: Path, level, layers, sheets):
     Image.fromarray(img).resize((img.shape[1] * 4, img.shape[0] * 4), Image.NEAREST).save(out / "sprites.png")
 
 
-def sheet_bytes(w, h, frames):
-    return w * h // 2 * frames
+# Sheets with fewer than 4 bits per pixel. (A sheet's sixth field.)
+BPP = {s[0]: s[5] for s in sprites.SHEETS + boreal_sprites.SHEETS + strait_sprites.SHEETS if len(s) > 5}
+
+
+def palette_of(level, name):
+    """A sheet's palette; the guns' is not one of a level's (it is in text.bin)."""
+    return [(0, 0, 0)] + guns.PAL if name == "GUN" else pal.level_pal(level, name)
+
+
+def sheet_bytes(w, h, frames, name=""):
+    return w * h * BPP.get(name, 4) // 8 * frames
 
 
 def header(shared, levels, enemy_bytes, maps):
@@ -118,10 +131,12 @@ def header(shared, levels, enemy_bytes, maps):
     for i, (name, _) in enumerate(pal.ORDER):
         L.append(f"#define PAL_{name} {i}")
     L.append(f"#define PAL_COUNT {len(pal.ORDER)}")
-    L.append("/* Level 2's enemies use level 1's enemy slots. */")
+    L.append("/* The other levels' enemies use level 1's enemy slots. */")
     L.append("#define PAL_JEEP PAL_TANK")
     L.append("#define PAL_TURRET PAL_BALLOON")
     L.append("#define PAL_WORM PAL_JET")
+    L.append("#define PAL_HOVER PAL_TANK")
+    L.append("#define PAL_GUNSHIP PAL_JET")
     L.append(f"#define FAR_AURORA_FIRST {pal.FAR_AURORA} /* five entries the game rotates */")
     L.append(f"#define MID_BEACON_INDEX {pal.MID_BEACON}")
     L.append(f"#define AURORA_WAVE_N {len(pal.AURORA_WAVE)}")
@@ -155,7 +170,7 @@ def header(shared, levels, enemy_bytes, maps):
         for name, w, h, frames, _ in lv["enemies"]:
             N = name.upper()
             L += [f"#define {N}_W {w}", f"#define {N}_H {h}", f"#define {N}_FRAMES {len(frames)}",
-                  f"#define {N}_FRAME_BYTES {w * h // 2}", f"#define {N}_OFS {lv['offsets'][name]}"]
+                  f"#define {N}_FRAME_BYTES {sheet_bytes(w, h, 1, name)}", f"#define {N}_OFS {lv['offsets'][name]}"]
     L.append("")
     L.append("/* Tile layers: room for this many tiles, whatever a level uses. */")
     budgets = {"far": FAR_TILES, "mid": MID_TILES, "fg": FG_TILES}
@@ -165,11 +180,12 @@ def header(shared, levels, enemy_bytes, maps):
               f"#define {key}_TILE_BYTES {t * t // 2}", f"#define {key}_MAP_COLS {cols}",
               f"#define {key}_MAP_ROWS {rows}", f"#define {key}_Y {y}"]
     L.append("")
-    L.append("/* The world, the same in every level. */")
+    L.append("/* The world, the same in every level but for where the prisons stand. */")
     L.append(f"#define WORLD_W_PX {fg.W}")
     L.append(f"#define GROUND_LINE {fg.GROUND_LINE} /* screen row of the ground's surface */")
     L.append(f"#define NUM_COMPOUNDS {len(fg.COMPOUND_COLS)}")
-    L.append("static const uint8_t compound_cols[NUM_COMPOUNDS] = {" + ", ".join(map(str, fg.COMPOUND_COLS)) + "};")
+    L.append("static const uint8_t level_cols[LEVEL_BANKS][NUM_COMPOUNDS] = {"
+             + ", ".join("{" + ", ".join(map(str, lv["cols"])) + "}" for lv in levels) + "};")
     L.append(f"#define DOOR_COL {fg.DOOR_COL}")
     L.append(f"#define DOOR_W {fg.DOOR_W}")
     L.append(f"#define DOOR_H {fg.DOOR_H}")
@@ -191,6 +207,14 @@ def header(shared, levels, enemy_bytes, maps):
         for lv in levels:
             L.append("    {" + ", ".join("{" + ", ".join(map(str, r)) + "}" for r in lv["door"][k]) + "},")
         L.append("};")
+    ice = next(lv["door"]["ice"] for lv in levels if "ice" in lv["door"])
+    L.append("")
+    L.append("/* Thin ice: the tiles for two stages of cracks, one row, and for a")
+    L.append(" * hole, two rows, from the row of the surface. */")
+    L.append(f"#define ICE_ROW {fg.SURF // 16}")
+    L.append(f"#define ICE_COLS {len(ice[0])}")
+    L.append("#define ICE_TILES {" + ", ".join("{" + ", ".join(map(str, r)) + "}" for r in ice) + "}")
+    L += text.header()
     L += ["", "#endif /* ASSETS_H */", ""]
     return "\n".join(L)
 
@@ -202,10 +226,11 @@ def build_layers(lv):
     ft, fmap, _ = tilemap.build(far_img, 8, pal.level_pal(lv["n"], "FAR"), FAR_TILES, transparent0=False)
     mid_img = lv["mid"]()
     mt, mmap, _ = tilemap.build(mid_img, 8, pal.level_pal(lv["n"], "MID"), MID_TILES)
-    fg_img, door_img = lv["fg"]()
+    fg_img, door_img, *ice = lv["fg"]()
+    cols_ = lv.get("cols", fg.COMPOUND_COLS)
     # The door's ids, as painted and blown open. Both sets are protected,
     # so neither is merged into the other or anything else.
-    col0 = fg.COMPOUND_COLS[0] + fg.DOOR_COL
+    col0 = cols_[0] + fg.DOOR_COL
     row0 = fg.SURF // 16 - fg.DOOR_H - 1
     door_now = fg_img[row0 * 16:fg.SURF, col0 * 16:(col0 + fg.DOOR_W) * 16]
     # The landmarks are kept exact too: a prison, the border checkpoint and
@@ -213,18 +238,22 @@ def build_layers(lv):
     # open ground, where it shows least.
     def cols(c0, c1):
         return fg_img[:, c0 * 16:c1 * 16]
-    landmarks = [cols(fg.COMPOUND_COLS[0], fg.COMPOUND_COLS[0] + fg.COMPOUND_W),
+    landmarks = [cols(cols_[0], cols_[0] + fg.COMPOUND_W),
                  cols(fg.BORDER_COL - 4, fg.BORDER_COL + 6),
                  cols(fg.HANGAR_COL - 1, fg.W // 16)]
     gt, gmap, look = tilemap.build(fg_img, 16, pal.level_pal(lv["n"], "FG"), FG_TILES,
-                                   extra=[door_img, door_now] + landmarks)
+                                   extra=[door_img, door_now] + list(ice[0].values() if ice else ()) + landmarks)
     intact = [[int(gmap[row0 + r, col0 + c]) for c in range(fg.DOOR_W)] for r in range(fg.DOOR_H + 1)]
     breached = [[look(door_img[r * 16:(r + 1) * 16, c * 16:(c + 1) * 16]) for c in range(fg.DOOR_W)]
                 for r in range(fg.DOOR_H + 1)]
-    for col in fg.COMPOUND_COLS:
+    for col in cols_:
         got = [[int(gmap[row0 + r, col + fg.DOOR_COL + c]) for c in range(fg.DOOR_W)] for r in range(fg.DOOR_H + 1)]
         assert got == intact, "every compound must share the same door tiles"
-    return ((ft, fmap), (mt, mmap), (gt, gmap)), {"intact": intact, "breached": breached, "row0": row0}
+    door = {"intact": intact, "breached": breached, "row0": row0}
+    if ice:
+        door["ice"] = [[look(im[r:r + 16, c:c + 16]) for c in range(0, im.shape[1], 16)]
+                       for im in ice[0].values() for r in range(0, im.shape[0], 16)]
+    return ((ft, fmap), (mt, mmap), (gt, gmap)), door
 
 
 def main():
@@ -240,15 +269,15 @@ def main():
 
     def sheets_of(specs, where, level):
         out = []
-        for name, w, h, fn, pn in specs:
+        for name, w, h, fn, pn, *_ in specs:
             frames = fn()
             for f in frames:
                 assert f.shape == (h, w), (name, f.shape)
-                assert f.max() < 16, name
+                assert f.max() < 1 << BPP.get(name, 4), name
             out.append((name, w, h, frames, pn))
             path = where / f"{name}.png"
             if redraw(name) or not path.exists():
-                save_png(path, np.concatenate(frames, axis=1), pal.level_pal(level, pn))
+                save_png(path, np.concatenate(frames, axis=1), palette_of(level, pn))
         return out
 
     shared = sheets_of(SHARED, IMAGES, 1)
@@ -256,6 +285,11 @@ def main():
     # The logo, 1 bit per pixel.
     lp = logo.pieces()
     save_png(IMAGES / "logo.png", np.concatenate(lp, axis=1), [(0, 0, 0), (255, 255, 255)])
+
+    # The font, and the map's blips, 2 bits per pixel.
+    (IMAGES / "text.bin").write_bytes(text.blob())
+    save_png(IMAGES / "blips.png", np.concatenate(text.blips(), axis=1),
+             [(255, 0, 255)] + text.BLIP_PALS["CHOPPER"])
 
     levels = []
     for spec in LEVELS:
@@ -267,14 +301,14 @@ def main():
         offsets, at = {}, 0
         for name, w, h, frames, _ in enemies:
             offsets[name] = at
-            at += sheet_bytes(w, h, len(frames))
+            at += sheet_bytes(w, h, len(frames), name)
         ((ft, fmap), (mt, mmap), (gt, gmap)) = layers
         for name, tiles, t, key in (("far", ft, 8, "FAR"), ("mid", mt, 8, "MID"), ("fg", gt, 16, "FG")):
             save_png(where / f"{name}_tiles.png", tilemap.sheet(tiles, t), pal.level_pal(n, key))
         for name, m in (("far", fmap), ("mid", mmap), ("fg", gmap)):
             (where / f"{name}_map.bin").write_bytes(m.astype(np.uint8).tobytes())
         (where / "palettes.bin").write_bytes(pal.blob(n))
-        levels.append({"n": n, "enemies": enemies, "offsets": offsets, "used": at, "door": door,
+        levels.append({"n": n, "cols": spec.get("cols", fg.COMPOUND_COLS), "enemies": enemies, "offsets": offsets, "used": at, "door": door,
                        "layers": layers, "where": where,
                        "counts": {"far": len(ft), "mid": len(mt), "fg": len(gt)}})
         if args.preview:
@@ -290,7 +324,8 @@ def main():
         rel = lv["where"].relative_to(ROOT).as_posix()
         items = []
         for name, w, h, frames, _ in lv["enemies"]:
-            items.append({"png": f"{rel}/{name}.png", "w": w, "h": h, "size": sheet_bytes(w, h, len(frames))})
+            items.append({"png": f"{rel}/{name}.png", "w": w, "h": h, "bpp": BPP.get(name, 4),
+                          "size": sheet_bytes(w, h, len(frames), name)})
         items.append({"pad": enemy_bytes - lv["used"]})
         for name, t, budget in (("far", 8, FAR_TILES), ("mid", 8, MID_TILES), ("fg", 16, FG_TILES)):
             items.append({"png": f"{rel}/{name}_tiles.png", "w": t, "h": t, "max": budget * t * t // 2,

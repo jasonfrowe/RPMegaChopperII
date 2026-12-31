@@ -182,17 +182,23 @@ turning, is the original's rule.)
   prison's tanks are tracked; only the two nearest the chopper move and
   show, and they swap in and out only out of sight. A destroyed tank goes
   back to its garage after 300 frames, to be rolled out again. Each time a
-  tank comes into view it holds fire for 90 frames (20 in the original,
-  counted from rolling out), and it only fires at a chopper within 120 px
-  of it, so you see it coming and closing in before it shoots.
-- **Tank fire is aimed:** at each shot a tank flies eight launch angles (90
-  down to 20 degrees, all one speed) in a quick simulation and takes the
-  one that reaches the chopper's height closest to where the chopper will
-  be by then, leading its motion (wind and drafts included), give or take
-  6 px. Shells climb about 110 px at most, so a chopper with its top above
+  tank comes into view it holds fire for 20 frames if the chopper is in the air
+  (as the original, which counted from rolling out), so going by low draws
+  fire, or for 120 if it is on the ground, and it only fires at a chopper within 120 px
+  of it, so you see it coming and closing in before it shoots. A chopper on
+  the ground is also told, 90 frames before one comes into view, and from
+  which side.
+- **Tank fire is aimed, and goes where the gun points:** while it chases, a
+  tank tries eight launch angles (90 down to 20 degrees, all one speed), one
+  a frame, in a quick simulation, and takes the one that reaches the
+  chopper's height closest to where the chopper will be by then, leading its
+  motion (wind and drafts included). Its gun turns there, a step every 2
+  frames, allowing for how far both move meanwhile; it fires only once the gun has arrived, and the shell leaves from
+  the gun's mouth. A chopper lower than the mouth, as on the ground, gets
+  the one that comes back down closest to it: about 1.4 s in the air. Shells climb about 110 px at most, so a chopper with its top above
   about screen row 60 is out of reach, which is inside the jets' zone
   (above row 75): no height is safe from both. They fire more often than
-  the original (4% a frame after 24-48 frames' reload, not 2% after 30-59)
+  the original (2% a frame, as there, but after 24-48 frames' reload, not 30-59)
   with up to 3 shells in the air.
 - **The bomber aims:** it works out how long its bombs take to fall to the
   chopper and how far they carry, and drops a stick of three, 16 px apart,
@@ -215,10 +221,16 @@ turning, is the original's rule.)
 - **The balloon at the border** backs off 80 px west before coming back,
   so it patrols along the line instead of hanging on it.
 - **Jets** wait until the third prison has been opened (not 24 hostages
-  out), and they are telegraphed: after 2 s up high a warning to get low;
+  out), and they are telegraphed: after 1.5 s up high (top above screen row 85) a warning to get low, a
+  fighter from 3 s;
   when one is coming, "JET INBOUND!" and a reticle blinking for 1.5 s at
   the screen edge it will come from, at the height it will fly (locked
   when it sets off, so dropping away dodges it).
+- **The cannon fires along the nose:** level, 16 degrees down or 9 up, the
+  angles the chopper is drawn at.
+- **The bar counts choppers in reserve,** without the one flying: 0 is the
+  last chance.
+- **The record** keeps how many people were saved in that game, too.
 - **Sizes:** the sequel's chopper is 40x20, its tank 40x20, its jet 40x16,
   its balloon 16x32; distances "from the middle" use those.
 
@@ -229,13 +241,15 @@ sets each level's pace) keeps the rules above but swaps the enemies:
 
 - **Jeeps instead of tanks.** The same zones and schedule (7, 5, 4 and 4 s
   after each prison is opened), but they don't patrol: each drives to a
-  post 170 px from its prison, on its side, and waits there, parked, until
+  post 140 px from its prison, on its side, and waits there, parked, until
   the chopper comes within 180 px. Then it chases (1.5 px/frame, never out
   of its zone), and goes back to its post 120 frames after losing it.
   Every bomb reaches them, whatever height it is dropped from (level 1's
   "only from high up" rule for tanks is off here). They fire bursts of three machine-gun rounds, 5 frames apart,
-  straight at the chopper at 4 px/frame, which fly 25 frames (100 px),
-  and only at a chopper within 100 px across and 100 px up. The
+  from a gun that follows the chopper (8 angles, level to straight up),
+  at where it will be, at 4 px/frame, which fly 25 frames (100 px),
+  and only at a chopper within 100 px across and 100 px up. They hold fire
+  after coming into view, and warn, as tanks do. The
   cannon kills one (anywhere on it, low over the ground), and so does any
   bomb. 150 points.
 - **Rocket turrets instead of the balloon.** One stands on the roof of
@@ -265,7 +279,46 @@ sets each level's pace) keeps the rules above but swaps the enemies:
   on foot within 16 px. Any bomb on its ridge,
   or the cannon while it is up, kills it (300 points).
 - **Prisons roll vehicles out east** when the spot to the west is in view
-  (the original waited), on both levels.
-- **Going round again**: after level 2 the game goes back to level 1,
-  harder each time round: vehicles about a second sooner, jets or worms
-  a prison earlier, storms at full strength.
+  (the original waited), on every level.
+
+## Level 3, the strait: thin ice
+
+The numbers are in `src/foes3.c` and `levels[]` (`src/level.c`).
+
+- **Uneven prisons.** 8, 12, 20 and 24 hostages, nearest to farthest: 64, as
+  everywhere. Still at most 16 out or aboard at once, so the big ones take
+  more than one trip.
+- **Thin ice**, everywhere up to 80 px west of the border. A landed chopper
+  loads the 64 px stretch it stands on: cracks after 2.5 s, worse ones
+  after 4.5 s, each with a warning, and it breaks after 6.5 s. That takes the
+  chopper, and every hostage on foot on the stretch. Off the ice, the load
+  wears off at a third of the rate. Ice past the edge of the cracks is sound,
+  so a hop of half a stretch is enough. The game remembers three stretches. A
+  hole stays open for 8 s: landing in it is a crash, hostages stop at its edge,
+  and none come out of a door it lies in front of. It freezes over cracked.
+- **Hovercraft instead of tanks.** The same zones and posts as the jeeps, 6,
+  5, 4 and 4 s after each prison is opened, and the jeeps' gun, but only for a
+  low chopper: they fire within 64 px across and 50 px up to its middle, and
+  the rounds fly 52 px. So 60 px above landed height is out of reach. They
+  run at 1.75 px/frame, changing speed by only 1/16 px/frame each frame. For
+  a chopper going by at more than 1.5 px/frame they make for a point ahead
+  of it (96 px at its top speed), and overshoot when it turns back; under one
+  that hovers or drifts they stop, and stay until it is 32 px off, so they can
+  be bombed. The cannon or any bomb kills one. 200 points.
+- **A gunship instead of jets**, once two prisons are open. After 1.5 s with
+  the chopper's top above screen row 100, a warning says which side it comes from; it
+  arrives 1 s later. It stays 112 px off to one side, facing the chopper, and
+  follows its height at 0.8 px/frame (the chopper climbs at 1.25 and dives at
+  1.75), never below row 128. Within 7 px of the chopper's height it fires
+  three shots straight ahead, 8 frames apart, at 4.5 px/frame, then not
+  for 70 frames. It leaves when the chopper has been below row 128 for 100
+  frames, or crosses the border. Three cannon hits bring it down (50 points
+  each, 400 for the last), or one bomb from above; flying into it destroys both.
+  The next can come 15 s later.
+
+## Going round again
+
+After the last level the game goes back to the first, harder each time
+round: vehicles about a second sooner; jets, worms or gunships a prison
+earlier; storms at full strength; ice that breaks in 4.9 s, and a gunship
+every 9 s.

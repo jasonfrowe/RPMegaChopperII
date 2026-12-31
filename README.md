@@ -18,7 +18,7 @@ Built from the ground up on the modern RP6502 SDK, using all three VGA planes:
 * **Mode 5 sprites** drawn with lighting and outlines: a 40x20 rescue chopper that pitches nose-down to accelerate and turns to face the screen to bomb, winter-camo tanks, interceptor jets, tethered mine balloons, running and waving hostages, a rippling maple-leaf flag, fireball explosions and falling snow. Right-facing frames are hardware flips.
 * **Blizzards**: now and then a storm blows in. The mountains and hills fade into a whiteout (the palettes blend toward a haze), driven snow streams across the screen, and gusting wind pushes the chopper about. They are milder in the first sectors.
 * **Title logo** in 1-bit sprites, drawn three times (shadow, rim, face) for a bevel.
-* **Status bar and message box** in Mode 1 text, sharing plane 2 with the ground on their own scanlines: score, rescued and lost counts, spare choppers, a 16-seat cargo gauge and a radar of the whole sector.
+* **Status bar and message panels** in Mode 1 text with a font of their own. Every scanline of a letter has its own palette, which shades the letters and draws the panels' thin edges. The bar has the score, the saved and the lost, the choppers in reserve, a seat for each of 16 passengers, and a map of the whole sector drawn with sprites.
 * **Yamaha OPL2 music and sound**: VGM streaming of the Airwolf-style soundtrack on channels 1-7, sound effects on 8-9.
 
 ---
@@ -46,7 +46,7 @@ As pilot of the experimental **SuperChopper**, your mission is to:
 | **Pause** | `Enter` / `P` / `Esc` | **Start** |
 | **Menus: choose, back** | `Enter`, `Esc` | **A**, **B** |
 
-The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or QUIT.
+The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or QUIT, one above the other.
 
 ### How to play
 * **Pick a sector** on the title screen with left and right; the title flies over it. Press fire to start there.
@@ -55,9 +55,9 @@ The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or
 * **Pick them up.** Freed hostages spread out in front of their prison. Come in low and they run for the chopper; land and they climb aboard, 16 at most. Don't come down on top of them.
 * **Bring them home.** Land on the helipad by the medical station at the east end. They get off one at a time and run inside. Each one saved is 250 points.
 * **Watch out.** The enemy follows the original game's rules (written up in [`docs/ORIGINAL_GAMEPLAY.md`](docs/ORIGINAL_GAMEPLAY.md)):
-  * **Tanks** turn up once 4 hostages are aboard or saved, two at a time from the prison you are nearest, and keep coming: a destroyed tank goes back to its prison's garage. Your cannon can't hurt them. **Only a bomb dropped from high enough** (more than 60 px up) reaches them; dropped lower it bursts on the ground short of them. Their shells arc up and fall back, so they can't reach you up high, but a shell coming down can hit a hostage.
+  * **Tanks** come for a prison about 8 seconds after you open it (sooner at later ones), two to a prison, and keep coming: a destroyed tank goes back to its prison's garage. If you are on the ground, a warning tells you which side one is coming from. The gun turns to where it is going to fire. Your cannon can't hurt them. **Only a bomb dropped from high enough** (more than 60 px up) reaches them; dropped lower it bursts on the ground short of them. Their shells arc up and fall back, so they can't reach you up high, but a shell coming down can hit a hostage.
   * A **mine blimp** drifts after you once 24 hostages are out. Shoot it down. It won't cross the border.
-  * **Jets** come once the third prison is open. Sit on the ground more than 2 seconds and a bomber may come; stay up high more than 4 seconds and a fighter may. You get a warning: "JET INBOUND!" and a red reticle at the edge of the screen it will come from, at the height it will fly.
+  * **Jets** come once the third prison is open. Sit on the ground more than 2 seconds and a bomber may come; stay up high more than 3 seconds and a fighter may. You get a warning: "JET INBOUND!" and a red reticle at the edge of the screen it will come from, at the height it will fly.
   * Nothing attacks near the **home base**, east of the border flag.
   * **Blizzards** blow in from time to time: it gets hard to see, and the wind pushes you sideways, up to half your top speed in the gusts, and drafts push you up and down. They pass in 20 seconds or so.
   * If the chopper goes down, everyone aboard is lost.
@@ -65,11 +65,17 @@ The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or
   * **Jeeps** in place of tanks: each waits parked near its prison until it sees you, then gives chase, firing machine-gun bursts straight at you. Their rounds don't carry far, so climb. Strafe them with the cannon (nose down) or bomb them from any height.
   * **Missile launchers** in place of the blimp: one on the roof of each prison, manned once it is open, its beacon blinking. Like the jets, they go for you only up high, out of the jeeps' reach: a reticle sweeps onto you, locks on and blinks, and a fast rocket comes after you for a second. Get low before it locks to break it off, or turn hard. Shoot or bomb the launcher; it is rebuilt in 15 seconds. The cannon can also shoot rockets down.
   * **Worms** in place of jets, once two prisons are open: sit on the ground too long and a ridge of earth tunnels toward you. Lift off before it gets there, or bomb the ridge. It eats any hostage it comes up under.
-* After the last sector the game goes round again, harder: sooner tanks and jeeps, earlier jets and worms, stronger storms.
-* **Sector clear** when every hostage is home or lost, with a 200-point bonus for each one saved. An extra chopper every 20,000 points.
+* **Sector 3, the strait**: prison ships frozen into the pack ice at dawn. They hold 8, 12, 20 and 24 hostages, the fullest furthest from home; from the last two you need more than one trip.
+  * **Thin ice**: west of the border flag the ice holds a landed chopper for only a few seconds. It cracks, cracks more, then breaks, and takes the chopper and every hostage on that stretch. Load up in short hops: lift off when it cracks, land just past the cracks, and the crowd runs after you. Cracks heal slowly. A hole freezes over after 8 seconds; until then don't land in it.
+  * **Hovercraft** in place of tanks: a little faster than jeeps, with a machine gun that only reaches low: from about 60 px up you are safe from it. They head you off if you race by, and slide: turn back and they overshoot. Hover and they stop under you. The cannon or any bomb kills one.
+  * A **gunship** once two prisons are open, if you stay up high: it takes up a place to one side, matches your height and fires bursts straight ahead. Keep changing height, get behind its aim and hit it three times, or stay low until it gives up.
+* After the last sector the game goes round again, harder: sooner tanks, jeeps and hovercraft, earlier jets, worms and gunships, thinner ice, stronger storms.
+* **Sector clear** when every hostage is home or lost, with a 200-point bonus for each one saved. An extra chopper every 20,000 points. Landing on people kills them, a crash kills everyone aboard, and a sector can be cleared with nobody saved: the score shows it. The high score on the title says how many people were saved in that game.
 
-### Radar
-The bottom row of the status bar shows the whole sector: prisons in red while still shut (orange while hostages are still inside, grey once empty), hostages on foot as `*`, home base at the right, and you as the flashing arrow.
+### Status bar
+From the left: the score; the saved, of 64, by a house; the lost, by a cross; and the choppers in reserve, not counting the one you fly: at 0, in orange, this is your last. Under them is a seat for each of the 16 passengers.
+
+The map at the right is the whole sector: prisons in red while still shut, orange while hostages are still inside, grey once empty; hostages on foot; the border flag and the home base; the enemies near you in red; and your chopper, at its place and height.
 
 ---
 
@@ -92,10 +98,10 @@ cmake --preset llvm-mos/Release
 cmake --build --preset llvm-mos/Release
 ```
 
-Output files will be generated in `build/llvm-mos/release/`:
+Output files will be generated in `build/llvm-mos/release/RPMegaChopperII/`, with the emulator:
 * `RPMegaChopperII.rp6502`: Executable ROM image for real Picocomputer 6502 hardware or SD card.
 * `RPMegaChopperII.elf`: Debug ELF binary with symbols.
-* `web/RPMegaChopperII.zip`: Web player package ready for browser deployment via GitHub Pages.
+* `../web/RPMegaChopperII.zip`: Web player package ready for browser deployment via GitHub Pages.
 
 ---
 
@@ -108,7 +114,8 @@ needs more tiles than its share of XRAM, the most similar tiles are merged until
 
 Each level's own art (its enemies, three tile layers, maps and palettes) lives in
 `images/level<N>/`. The build packs it into `ROM:level<N>.bin` (`tools/mklevel.py`), and the
-game reads it into XRAM when the level starts, as MegaGammaForce does with its stages.
+game reads it into XRAM when the level starts, as MegaGammaForce does with its stages. The code
+of its enemies is loaded with it: overlays (`src/overlay.ld`) that share one stretch of RAM.
 
 ```bash
 .venv/bin/python gtools/gen_art.py --preview /tmp/preview   # also writes mock screens
@@ -118,9 +125,10 @@ game reads it into XRAM when the level starts, as MegaGammaForce does with its s
 
 ```bash
 # Run 100 frames headlessly and capture a screenshot
-tools/rp6502-emu build/llvm-mos/release/RPMegaChopperII.rp6502 --frames 100 --screenshot /tmp/screen.png --mute
+build/llvm-mos/release/RPMegaChopperII/rp6502-emu build/llvm-mos/release/RPMegaChopperII/RPMegaChopperII.rp6502 --frames 100 --screenshot /tmp/screen.png --mute
 
 # Scripted playtests, with screenshots and the game's numbers:
+python3 tools/playtest.py screens --out /tmp/screens    # the title, a start, the pause
 python3 tools/playtest.py rescue --out /tmp/rescue      # open a prison, load up, unload at home
 python3 tools/playtest.py campaign --out /tmp/campaign  # all 64 hostages, to the sector clear
 python3 tools/playtest.py gameover --out /tmp/gameover
@@ -137,7 +145,8 @@ RPMegaChopperII/
 ├── gtools/                  # Generators (not part of the build)
 │   ├── gen_art.py           # Every graphic: sprites, tiles, maps, palettes, src/gen/assets.h
 │   ├── chop/                # The art: far.py, mid.py, fg.py (level 1's layers), boreal.py
-│   │                        #   (level 2's), sprites.py, boreal_sprites.py, logo.py,
+│   │                        #   and strait.py (levels 2 and 3), sprites.py, people.py (the hostages), heli.py, guns.py,
+│   │                        #   boreal_sprites.py, strait_sprites.py, logo.py, text.py (font, icons, map),
 │   │                        #   pal.py (palettes), tilemap.py (cutting and fitting tiles)
 │   ├── art/kit.py           # Lit, outlined pixel-art shapes (from MegaGammaForce)
 │   ├── gen_sfx.py           # OPL2 sound effects
@@ -149,17 +158,18 @@ RPMegaChopperII/
 │   ├── xram.h               # XRAM layout and sprite slots
 │   ├── game.h               # World and flight constants
 │   ├── bg.c                 # The three tile layers, door tiles, palette animation
-│   ├── hud.c                # Status bar and message box
+│   ├── hud.c                # Status bar, map and message panels
 │   ├── player.c             # Flight, cannon and bombs
 │   ├── compounds.c          # Prisons and their doors
 │   ├── hostages.c           # Hostages: waiting, boarding, running home
 │   ├── level.c              # The levels: settings, and loading each one's bank
-│   ├── enemies.c            # Tanks or jeeps, jets, balloon, turrets, worms, the flags
+│   ├── enemies.c            # What every level's enemies share: the vehicles, their zones, the flags
+│   ├── foes1.c ... foes3.c  # Each level's own enemies, an overlay loaded with the level (foes.h, overlay.ld)
 │   ├── projectiles.c        # Shots, bombs, flak and explosions
 │   ├── fx.c                 # Falling and blowing snow
 │   ├── weather.c            # Storms: when they come, how strong, the wind
 │   └── sprites.c, input.c, opl.c, vgm.c, music.c, sfx.c
-└── tools/                   # Toolchain, emulator, png2bin.py, mklevel.py, playtest.py
+└── tools/                   # Toolchain, emulator, png2bin.py, mklevel.py, playtest.py, flypast.py, ovlcheck.py
 ```
 
 ---

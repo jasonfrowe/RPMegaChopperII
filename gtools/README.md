@@ -18,7 +18,7 @@ python3 -m venv .venv
 | Tool | Makes |
 |---|---|
 | `gtools/gen_art.py` | Every graphic in `images/`, and `src/gen/assets.h` |
-| `gtools/chop/` | The art itself: `far.py` (sky, aurora, mountains), `mid.py` (hills, forest, cabins, masts), `fg.py` (the ground, the four prisons, the home base), `boreal.py` (level 2's three layers: forested ridges, the lake, the forest floor), `sprites.py`, `boreal_sprites.py` (level 2's enemies), `logo.py`, `pal.py` (every palette, and each level's), `tilemap.py` (cutting a layer into tiles and fitting it to a budget) |
+| `gtools/chop/` | The art itself: `far.py` (sky, aurora, mountains), `mid.py` (hills, forest, cabins, masts), `fg.py` (the ground, the four prisons, the home base), `boreal.py` (level 2's three layers: forested ridges, the lake, the forest floor), `sprites.py`, `people.py` (the hostages), `heli.py` (the chopper, a small 3D model drawn from each side), `guns.py` (the tanks' and jeeps' guns, 2 bits per pixel), `text.py` (the font, its icons and line palettes, and the map's blips), `boreal_sprites.py` (level 2's enemies), `strait.py` and `strait_sprites.py` (the same for level 3, and the cracks and the hole in its ice), `logo.py`, `pal.py` (every palette, and each level's), `tilemap.py` (cutting a layer into tiles and fitting it to a budget) |
 | `gtools/art/kit.py` | The lit, outlined pixel-art shapes the sprites are drawn with, from MegaGammaForce. The rest of `gtools/art/` is MegaGammaForce's stage art and is not used here. |
 | `gtools/gen_sfx.py` | OPL2 sound effects in `music/sfx.bin`, `music/sfx/*.vgm`, `src/gen/sfx_ids.h` |
 | `gtools/generate_music.py` | OPL2 music via Furnace: `music/fur_levels/*.fur` and `music/*.vgm` |
@@ -40,13 +40,18 @@ of each level at a few places in the world, and every sprite sheet blown up.
 
 **Sprite sheets are left alone if they exist**, since they get touched up by
 hand. `--sprites` redraws all of them from the code; `--sprites tank jeep`
-just those. The tile layers are always redrawn.
+just those. The tile layers are always redrawn, and so are `text.bin` and
+`blips.png`. **`jet.png` has been edited by hand** and differs from the
+code: never use `--sprites` without names, or with `jet`. (`tank.png` was too;
+its edits are now in the code.)
 
-Every level has the same world layout (prisons, border and home base where
-`fg.py` puts them); only the painting differs. Level 2's enemies are drawn
+Every level has the same world layout (border and home base where `fg.py` puts
+them), but for the prisons: a level's `cols` in `LEVELS` says where they stand
+(multiples of 8), or they are where level 1's are. Level 2's enemies are drawn
 as character grids in `boreal_sprites.py`, like `sprites.py`, and use level
 1's enemy palette slots (`PAL_JEEP` is `PAL_TANK`, `PAL_TURRET` is
-`PAL_BALLOON`, `PAL_WORM` is `PAL_JET`). The enemies of all levels share one
+`PAL_BALLOON`, `PAL_WORM` is `PAL_JET`; level 3's `PAL_HOVER` is `PAL_TANK`, `PAL_GUNSHIP` is
+`PAL_JET`, and its gunship is modelled like the chopper, with `heli.py`). The enemies of all levels share one
 region of XRAM, `ENEMY_IMG_BYTES`, the size of the largest set.
 
 Each layer is painted as one picture and cut into tiles. When it needs more
@@ -56,8 +61,8 @@ into it until it fits. The prison door's tiles, as built and blown open,
 are kept exact, because the game swaps one set for the other. The budgets
 and the sprites together fill XRAM; `src/xram.h` asserts that it all fits.
 
-The far layer's palette entries 8-12 are the aurora: the game rotates them
-through `AURORA_WAVE` (in `pal.py`) so light ripples along the curtains.
+The far layer's palette entries 8-12 are the aurora (on level 3 the clouds): the
+game rotates them through each level's `AURORA_WAVES` (in `pal.py`) so light ripples along the curtains.
 Entry 11 of the mid layer is the radio masts' beacon, which blinks.
 
 ## Music Generation (`gtools/generate_music.py`)
@@ -66,6 +71,8 @@ The remastered tracks in `music/fur_levels/*.fur` and `music/*.vgm` no
 longer match `gtools/music_manifest.json`. Running `generate_music.py`
 without `--scratch` writes over them, so use it only for new material. The
 rest of this section describes how the original tracks were generated.
+What the remaster changed is the bass: `25` on Stage 1, `23` on Stage 2.
+`Stage3.vgm` is as generated, with the command in the manifest.
 
 ### Patches
 

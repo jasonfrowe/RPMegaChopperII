@@ -46,6 +46,7 @@ volatile struct
     uint8_t inside; /* hostages still in the prisons */
 } test_stats;
 
+static uint8_t vs; /* the last vsync seen */
 static uint32_t next_extend = 20000;
 static uint32_t clear_bonus = 0;
 static uint16_t lfsr_state = 0xACE1u;
@@ -88,33 +89,61 @@ void add_score(uint16_t pts)
     }
 }
 
-void hiscore_load(void)
+/* The record: its score, and how many people were brought home in that
+ * game. Files from before the second was kept have only the score. */
+#define SAVED_UNKNOWN 0xFFFFu
+static uint16_t game_saved;                 /* in all of this game's sectors */
+static uint16_t hiscore_saved = SAVED_UNKNOWN;
+
+static void hiscore_load(void)
 {
+    hiscore = 10000;
     int fd = open(HISCORE_FILE, O_RDONLY);
-    if (fd < 0) {
-        hiscore = 10000;
+    if (fd < 0)
         return;
-    }
-    if (read(fd, &hiscore, sizeof(hiscore)) != (int)sizeof(hiscore)) {
-        hiscore = 10000;
+    uint32_t pts;
+    if (read(fd, &pts, sizeof(pts)) == (int)sizeof(pts)) {
+        hiscore = pts;
+        if (read(fd, &hiscore_saved, sizeof(hiscore_saved)) != (int)sizeof(hiscore_saved))
+            hiscore_saved = SAVED_UNKNOWN;
     }
     close(fd);
 }
 
-void hiscore_save(void)
+/* A sector or the game is over: is it a record? */
+static void hiscore_check(void)
 {
-    int fd = open(HISCORE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (fd < 0) {
+    if (score <= hiscore)
         return;
-    }
+    hiscore = score;
+    hiscore_saved = game_saved;
+    int fd = open(HISCORE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0)
+        return;
     (void)write(fd, &hiscore, sizeof(hiscore));
+    (void)write(fd, &hiscore_saved, sizeof(hiscore_saved));
     close(fd);
 }
 
 /* The logo, on the hostage sprites (there are none on the title): for each
  * 64-pixel piece a shadow, a light rim and the face, back to front. */
 #define LOGO_X ((SCREEN_W - LOGO_W) / 2)
-#define LOGO_Y 17 /* just under the status bar, over the message box's empty top row */
+#define LOGO_Y 28 /* just under the status bar, over the message box's empty top rows */
+
+_Static_assert(sizeof(((xram_layout_t *)0)->img_logo) <= sizeof(((xram_layout_t *)0)->img_hostages),
+               "the logo borrows the hostages' pictures too");
+
+/* Fill the pictures the two share. No sprite may be showing them. */
+static void load_shared(const char *name)
+{
+    spr_hide_all();
+    spr_commit();
+    int fd = open(name, O_RDONLY);
+    if (fd < 0)
+        return;
+    read_xram(XRAM_IMG_HOSTAGES, HOSTAGES_FRAMES * HOSTAGES_FRAME_BYTES, fd);
+    close(fd);
+}
 
 static void logo_show(void)
 {
@@ -136,13 +165,16 @@ _Static_assert(3 * LOGO_PIECES <= SPR_HOSTAGE_COUNT, "the logo borrows the hosta
  * and the title flies over that level. */
 static void title_level(void)
 {
-    char t[] = "<  SECTOR 1  >";
-    t[10] = (char)('1' + first_level);
+    char t[] = "SECTOR 1";
+    t[7] = (char)('1' + first_level);
     level_enter(1 + first_level);
     enemies_init(); /* its enemies, for the flags and turrets on view */
     logo_show(); /* loading a level hides every sprite */
-    msg_center(3, t, C_CYAN);
-    msg_center(4, level->name, C_WHITE);
+    msg_text(15, 5, "<", C_GOLD);
+    msg_text(17, 5, t, C_CYAN);
+    msg_text(26, 5, "           ", C_WHITE);
+    msg_text(26, 5, level->name, C_WHITE);
+    msg_text(37, 5, ">", C_GOLD);
 }
 
 /* What fire does on the title: up and down choose. */
@@ -150,10 +182,11 @@ static bool title_quit;
 
 static void title_choice(void)
 {
-    char t[] = "  START     QUIT  ";
-    if (!(game_timer & 16))
-        t[title_quit ? 10 : 0] = 0x10; /* an arrow */
-    msg_center(5, t, title_quit ? C_ORANGE : C_LGREEN);
+    bool on = !(game_timer & 16);
+    msg_text(5, 5, on && !title_quit ? ">" : " ", C_GOLD);
+    msg_text(7, 5, "START", title_quit ? C_GREY : C_WHITE);
+    msg_text(5, 7, on && title_quit ? ">" : " ", C_GOLD);
+    msg_text(7, 7, "QUIT", title_quit ? C_WHITE : C_GREY);
 }
 
 /* Back to the monitor, or a launcher */
@@ -167,13 +200,20 @@ static uint8_t pause_choice;
 
 static void pause_draw(void)
 {
-    static const char *const item[] = {"    RESUME        ", "    TITLE SCREEN  "};
-    msg_band(0, "      PAUSED      ", C_GOLD);
+    static const char *const item[] = {"RESUME", "TITLE SCREEN"};
     for (uint8_t i = 0; i < 2; i++) {
-        msg_band(1 + i, item[i], i == pause_choice ? C_WHITE : C_GREY);
-        if (i == pause_choice)
-            msg_mark((MSG_COLS - 18) / 2 + 2, 1 + i, C_GOLD);
+        bool on = i == pause_choice;
+        msg_text(12, 3 + 2 * i, on ? ">" : " ", C_GOLD);
+        msg_text(14, 3 + 2 * i, item[i], on ? C_WHITE : C_GREY);
     }
+}
+
+static void pause_show(void)
+{
+    msg_clear();
+    msg_panel(0, 7, 20);
+    msg_center(1, "PAUSED", C_GOLD);
+    pause_draw();
 }
 
 static void enter_title(void)
@@ -182,18 +222,24 @@ static void enter_title(void)
     gstate = GS_TITLE;
     weather_init();
     game_timer = 0;
-    spr_hide_all();
+    load_shared("ROM:logo.bin");
     music_play("ROM:Title.vgm");
     compounds_init();
     hostages_init();
     projectiles_init();
 
     hud_clear();
-    hud_text(12, 0, "HIGH SCORE", C_GOLD);
-    hud_num(23, 0, hiscore, 6, C_WHITE);
-    hud_text(1, 1, "ARROWS FLY   Z FIRE/BOMB   X TURN", C_GREY);
+    hud_map(false);
+    bool known = hiscore_saved != SAVED_UNKNOWN;
+    hud_text(known ? 5 : 11, 0, "HIGH SCORE", C_GOLD);
+    hud_num(known ? 16 : 22, 0, hiscore, 6, C_WHITE);
+    if (known) {
+        hud_text(24, 0, "SAVED", C_LGREEN);
+        hud_num(30, 0, hiscore_saved, hiscore_saved < 100 ? 2 : (hiscore_saved < 1000 ? 3 : 5), C_WHITE);
+    }
+    hud_text(3, 1, "ARROWS FLY  Z FIRE/BOMB  X TURN", C_GREY);
     msg_clear();
-    msg_band(1, "OPERATION  NORTHERN  LIGHTS", C_AURORA);
+    msg_center(3, "OPERATION NORTHERN LIGHTS", C_AURORA);
     if (first_level >= LEVEL_BANKS)
         first_level = 0;
     title_level();
@@ -210,6 +256,7 @@ static void start_level(uint8_t lvl)
 
     spr_hide_all();
     level_enter(lvl);
+    vs = ria_vsync(); /* the load is no dropped frame */
     player_init();
     compounds_init();
     hostages_init();
@@ -219,10 +266,14 @@ static void start_level(uint8_t lvl)
 
     hud_clear();
     hud_update();
-    msg_flash("SHOOT OR BOMB THE PRISON DOORS OPEN", C_AURORA, 180);
-    msg_center(0, "SECTOR  ", C_WHITE);
-    msg_num(23, 0, lvl, lvl < 10 ? 1 : 2, C_GOLD);
-    msg_center(3, level->name, C_CYAN);
+    hud_map(true);
+    msg_clear();
+    msg_panel(0, 5, 34);
+    msg_text(10, 1, "SECTOR", C_GOLD);
+    msg_num(17, 1, lvl, lvl < 10 ? 1 : 2, C_GOLD);
+    msg_text(20, 1, level->name, C_WHITE);
+    msg_center(3, "SHOOT OR BOMB THE PRISON DOORS", C_AURORA);
+    msg_timeout(180);
 
     music_play(level->music);
 }
@@ -230,8 +281,10 @@ static void start_level(uint8_t lvl)
 static void enter_play(void)
 {
     score = 0;
+    game_saved = 0;
     lives = STARTING_LIVES;
     next_extend = 20000;
+    load_shared("ROM:hostages.bin");
     start_level(1 + first_level);
 }
 
@@ -244,16 +297,16 @@ static void enter_level_clear(void)
     clear_bonus = (uint32_t)saved_count * 200;
     add_score(clear_bonus);
     hud_update(); /* the last rescue and the bonus, now play has stopped */
-    if (score > hiscore) {
-        hiscore = score;
-        hiscore_save();
-    }
+    game_saved += saved_count;
+    hiscore_check();
     msg_clear();
-    msg_band(0, "SECTOR CLEAR!", C_GOLD);
-    msg_center(2, "HOSTAGES SAVED    / 64", C_LGREEN);
-    msg_num(24, 2, saved_count, 2, C_WHITE);
-    msg_center(3, "RESCUE BONUS       PTS", C_CYAN);
-    msg_num(23, 3, clear_bonus, 5, C_WHITE);
+    msg_panel(0, 7, 26);
+    msg_center(1, "SECTOR CLEAR!", C_GOLD);
+    msg_text(9, 3, "HOSTAGES SAVED", C_LGREEN);
+    msg_num(26, 3, saved_count, 2, C_WHITE);
+    msg_text(28, 3, "/64", C_GREY);
+    msg_text(9, 5, "RESCUE BONUS", C_CYAN);
+    msg_num(26, 5, clear_bonus, 5, C_WHITE);
 }
 
 static void enter_gameover(void)
@@ -261,15 +314,15 @@ static void enter_gameover(void)
     gstate = GS_GAMEOVER;
     game_timer = 0;
     hud_update();
-    if (score > hiscore) {
-        hiscore = score;
-        hiscore_save();
-    }
+    game_saved += saved_count;
+    hiscore_check();
     music_play_once("ROM:Gameover.vgm");
     msg_clear();
-    msg_band(1, "M I S S I O N   F A I L E D", C_RED);
-    msg_center(3, "SAVED    / 64", C_GREY);
-    msg_num(19, 3, saved_count, 2, C_WHITE);
+    msg_panel(0, 5, 24);
+    msg_center(1, "MISSION FAILED", C_RED);
+    msg_text(12, 3, "SAVED", C_LGREEN);
+    msg_num(21, 3, saved_count, 2, C_WHITE);
+    msg_text(23, 3, "/64", C_GREY);
 }
 
 /* Things that keep moving in every state: the sky and the snow. */
@@ -298,7 +351,7 @@ int main(void)
 
     int16_t last_cam = 0;
     int8_t pan = 1;
-    uint8_t vs = ria_vsync();
+    vs = ria_vsync();
     while (1) {
         uint8_t now;
         while ((now = ria_vsync()) == vs)
@@ -349,8 +402,7 @@ int main(void)
             if (in_pressed & IN_START) {
                 gstate = GS_PAUSE;
                 pause_choice = 0;
-                msg_clear();
-                pause_draw();
+                pause_show();
                 break;
             }
             game_timer++;
@@ -368,6 +420,8 @@ int main(void)
             projectiles_render();
             if ((frame_count & 3) == 0)
                 hud_update();
+            else if ((frame_count & 3) == 2)
+                hud_map_update();
 
             if (player_status == PL_RESPAWN_WAIT && lives == 0)
                 enter_gameover();
@@ -394,7 +448,7 @@ int main(void)
             hostages_render();
             projectiles_update();
             projectiles_render();
-            msg_center(5, (game_timer > 90 && (game_timer & 32)) ? "PRESS FIRE FOR THE NEXT SECTOR" : "", C_WHITE);
+            msg_center(7, (game_timer > 90 && (game_timer & 32)) ? "PRESS FIRE FOR THE NEXT SECTOR" : "", C_WHITE);
             if (game_timer > 90 && (in_pressed & (IN_FIRE | IN_START)))
                 start_level(current_level + 1);
             break;
@@ -403,7 +457,7 @@ int main(void)
             game_timer++;
             projectiles_update();
             projectiles_render();
-            msg_center(5, (game_timer > 90 && (game_timer & 32)) ? "PRESS FIRE" : "", C_WHITE);
+            msg_center(6, (game_timer > 90 && (game_timer & 32)) ? "PRESS FIRE" : "", C_WHITE);
             if (game_timer > 90 && (in_pressed & (IN_FIRE | IN_START)))
                 enter_title();
             break;

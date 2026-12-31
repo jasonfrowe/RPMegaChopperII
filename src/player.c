@@ -29,6 +29,14 @@ static uint8_t fire_cooldown;
 static uint8_t respawn_timer;
 static uint8_t blink; /* frames of flicker after respawning */
 
+/* The cannon, under the nose. Its shots leave along the nose, so these
+ * speeds are the tilts the chopper is drawn at: NOSE_DOWN and NOSE_UP in
+ * gtools/chop/heli.py. Change them together. */
+#define CANNON_SPEED TO_SUB(6)
+#define CANNON_DOWN 28
+#define CANNON_UP 16
+#define CANNON_IN 9 /* px in from the front of the frame */
+
 /* Frame pairs in chopper.png; +1 is the other rotor phase. */
 enum
 {
@@ -116,9 +124,9 @@ static void fire(void)
     /* The cannon points where the nose does: down while speeding up,
      * up while braking. */
     int8_t d = (int8_t)chopper_heading;
-    int16_t vy = frame == F_NOSE_DOWN ? TO_SUB(2) : (frame == F_NOSE_UP ? -TO_SUB(1) : 0);
-    int16_t nose = d < 0 ? px - 4 : px + CHOPPER_W - 4;
-    bullet_spawn(nose, py + 12 + (vy > 0 ? 2 : 0), d * TO_SUB(6) + chopper_vel_x, vy);
+    int8_t vy = frame == F_NOSE_DOWN ? CANNON_DOWN : (frame == F_NOSE_UP ? -CANNON_UP : 0);
+    int16_t muzzle = d < 0 ? px + CANNON_IN : px + CHOPPER_W - CANNON_IN;
+    bullet_spawn(muzzle - 4, py + (vy > 0 ? 14 : (vy < 0 ? 10 : 12)), d * CANNON_SPEED + chopper_vel_x, vy);
     sfx_player(SFX_VULCAN, SFX_PRI_FIRE);
     fire_cooldown = 7;
 }

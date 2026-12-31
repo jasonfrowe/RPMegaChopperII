@@ -215,6 +215,23 @@ def extend():
     return s.off()
 
 
+def ice_crack():
+    """Ice giving under a weight: a sharp snap, and its echo running off."""
+    s = Sfx(8).patch(mod_mult=3, mod_tl=6, mod_dr=7, car_mult=2, car_dr=7, car_sl=6, car_rr=8, feedback=5)
+    s.sweep(1500, 380, 28, 4).off().wait(35)
+    s.sweep(1100, 300, 22, 3).off().wait(70)
+    return s.tl(10).sweep(1900, 700, 40, 4).off()
+
+
+def ice_break():
+    """The ice gone: a crack, a boom, and water coming up through it."""
+    s = Sfx(8).patch(mod_mult=2, mod_tl=4, mod_dr=3, car_dr=2, car_sl=2, car_rr=4, feedback=5)
+    s.sweep(1400, 200, 50, 5).boom(150, 50, 260, 10, 4, 30)
+    for hz in (180, 260, 210, 320, 240):
+        s.sweep(hz, hz * 1.6, 55, 3)
+    return s.off()
+
+
 SFX = [
     ("ROTOR", rotor),
     ("VULCAN", vulcan),
@@ -230,6 +247,8 @@ SFX = [
     ("HOSTAGE_DIE", hostage_die),
     ("WARNING", warning),
     ("EXTEND", extend),
+    ("ICE_CRACK", ice_crack),
+    ("ICE_BREAK", ice_break),
 ]
 
 

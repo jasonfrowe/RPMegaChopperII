@@ -1,5 +1,7 @@
 #include <rp6502.h>
+#include <fcntl.h>
 #include <stdbool.h>
+#include <unistd.h>
 #include "opl.h"
 #include "xram.h"
 
@@ -7,8 +9,8 @@
 #include "sfx.h"
 
 /*
- * Sound effects play from XRAM, where the ROM loads tools/gen_sfx.py's
- * blob. Each is a stream of 0x5A reg val (write), 0x61 lo hi (wait in
+ * Sound effects play from RAM (XRAM is full), where sfx_init() reads
+ * gtools/gen_sfx.py's blob. Each is a stream of 0x5A reg val (write), 0x61 lo hi (wait in
  * 44.1 kHz samples) and 0x66 (end). Two channels, each with its own
  * priority, so enemy noise never cuts off the player's own sounds.
  * Adapted from RPDemo's sfx.c.
@@ -16,11 +18,12 @@
 
 #define SAMPLES_PER_FRAME 735u
 
-_Static_assert(SFX_BLOB_SIZE <= SFX_DATA_MAX, "Grow SFX_DATA_MAX in xram.h");
+static uint8_t blob[SFX_BLOB_SIZE];
+static bool loaded;
 
 typedef struct
 {
-    uint16_t ptr;
+    const uint8_t *ptr;
     uint16_t wait;
     uint8_t priority; /* 0 when idle */
     uint8_t key_reg;
@@ -33,17 +36,31 @@ static channel_t ch_enemy = {.key_reg = 0xB8};
 void sfx_init(void)
 {
     ch_player.priority = ch_enemy.priority = 0;
+    int fd = open("ROM:sfx.bin", O_RDONLY);
+    if (fd < 0)
+        return;
+    uint16_t n = 0;
+    while (n < sizeof(blob)) {
+        int got = read(fd, blob + n, sizeof(blob) - n);
+        if (got <= 0)
+            break;
+        n += (uint16_t)got;
+    }
+    close(fd);
+    loaded = n == sizeof(blob);
 }
 
 static void play(channel_t *c, uint8_t id, uint8_t priority)
 {
+    if (!loaded)
+        return;
     if (c->priority && priority < c->priority)
         return;
     if (c->triggered && priority <= c->priority)
         return;
     c->triggered = true;
     opl_write(c->key_reg, 0); /* release whatever was sounding */
-    c->ptr = XRAM_SFX_DATA + sfx_offsets[id];
+    c->ptr = blob + sfx_offsets[id];
     c->wait = 0;
     c->priority = priority;
 }
@@ -71,8 +88,12 @@ static void advance(channel_t *c)
             budget -= step;
             continue;
         }
-        uint8_t cmd = xram0_peek8(c->ptr);
-        uint16_t arg = xram0_peek16(c->ptr + 1);
+        uint8_t cmd = c->ptr[0];
+        if (cmd == 0x66) {
+            c->priority = 0;
+            return;
+        }
+        uint16_t arg = c->ptr[1] | (uint16_t)c->ptr[2] << 8;
         if (cmd == 0x5A) {
             opl_write((uint8_t)arg, (uint8_t)(arg >> 8));
             c->ptr += 3;

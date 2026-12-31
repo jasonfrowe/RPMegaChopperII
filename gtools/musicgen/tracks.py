@@ -86,7 +86,7 @@ TRACKS: list = [
     ),
     TrackSpec(
         resource="Stage3",
-        description="Stage 3, Iron Tide",
+        description="Stage 3, The Strait",
         aliases=["stage3", "level3"],
         mood=MoodPreset(key_root=2, scale="minor", bpm=150, intensity=0.75, target_seconds=150.0, lead_octave=5),
     ),

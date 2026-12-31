@@ -104,6 +104,9 @@ HOSTAGE = [
     (104, 140, 216),                                # 11 cap highlight
     (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
 ]
+# Some of them, in red and with a green cap.
+HOSTAGE2 = HOSTAGE[:2] + [(104, 14, 34), (206, 40, 58), (255, 112, 96), (30, 44, 48), (56, 92, 88)] + HOSTAGE[7:11] \
+    + [(98, 158, 132)] + HOSTAGE[12:]
 TANK = [
     (0, 0, 0), OUT,
     (40, 46, 40), (70, 80, 66), (108, 118, 98), (150, 158, 136),   # 2-5 winter olive
@@ -237,13 +240,81 @@ WORM = [
     (0, 0, 0),
 ]
 
+# --- Level 3: the Strait at dawn --------------------------------------------
+S_SKY = [(16, 16, 50), (38, 28, 78), (80, 46, 102), (140, 74, 108), (206, 112, 104), (248, 170, 110)]
+S_FAR = S_SKY + [
+    (110, 96, 150),   # 6 star, dim
+    (255, 236, 196),  # 7 star, bright; the sun
+    # 8-12: cloud lit by the dawn, rotated by the game like the aurora.
+    (120, 62, 108), (170, 84, 112), (224, 120, 110), (255, 176, 130), (150, 74, 112),
+    (74, 72, 128),    # 13 the sea; bergs in shadow
+    (134, 122, 170),  # 14 bergs
+    (252, 196, 176),  # 15 bergs, lit
+]
+S_AURORA_WAVE = [(104, 56, 106), (124, 64, 110), (152, 76, 112), (184, 92, 112), (216, 114, 110),
+                 (244, 150, 118), (224, 122, 110), (190, 96, 112), (156, 78, 112), (126, 64, 110)]
+S_MID = [
+    (0, 0, 0),
+    (18, 24, 54),     # 1 deepest shadow
+    (30, 44, 88),     # 2 open water
+    (48, 68, 118),    # 3 water, a ripple
+    (78, 98, 146),    # 4 spare
+    (84, 98, 156),    # 5 ice in shadow
+    (120, 134, 186),  # 6 ice
+    (164, 170, 210),  # 7 ice, snow on it
+    (214, 200, 216),  # 8 snow
+    (255, 226, 212),  # 9 snow, lit by the dawn
+    (255, 206, 120),  # 10 window light
+    (230, 40, 40),    # 11 beacon (the game blinks it)
+    (26, 28, 44),     # 12 ship, dark
+    (66, 60, 84),     # 13 ship
+    (196, 116, 126),  # 14 dawn in the water
+    (255, 186, 132),  # 15 dawn in the water, bright
+]
+S_FG = [
+    (0, 0, 0),
+    (8, 12, 26),      # 1 outline
+    (36, 62, 112),    # 2 ice, deep
+    (64, 100, 156),   # 3 ice
+    (112, 150, 196),  # 4 ice, pale
+    (180, 204, 230),  # 5 snow
+    (250, 238, 236),  # 6 snow, lit
+    (34, 38, 54),     # 7 steel dark
+    (62, 70, 92),     # 8 steel
+    (98, 108, 132),   # 9 steel mid
+    (158, 166, 184),  # 10 steel light
+    (10, 26, 56),     # 11 open water
+    (30, 72, 112),    # 12 open water, lit
+    (236, 186, 50),   # 13 hazard yellow / lamp
+    (190, 44, 42),    # 14 red
+    (255, 238, 176),  # 15 lamp lit (the game blinks it)
+]
+HOVER = [
+    (0, 0, 0), OUT,
+    (36, 48, 70), (62, 82, 112), (102, 126, 156), (156, 178, 200),  # 2-5 hull, sea grey
+    (224, 232, 240), (255, 255, 255),                               # 6-7 ice on it
+    (20, 22, 30), (44, 46, 58), (78, 82, 96),                       # 8-10 skirt
+    (200, 90, 30), (244, 140, 50),                                  # 11-12 orange markings
+    (120, 200, 230), (60, 62, 72), (190, 200, 210),                 # 13 glass, 14 fan ring, 15 fan blades
+]
+GUNSHIP = [
+    (0, 0, 0), OUT,
+    (28, 38, 44), (48, 64, 66), (76, 96, 92), (116, 138, 128),      # 2-5 hull
+    (90, 20, 22), (150, 32, 32), (214, 60, 48),                     # 6-8 red markings
+    (60, 34, 14), (170, 96, 30), (250, 190, 90),                    # 9-11 glass, catching the dawn
+    (24, 26, 32), (70, 74, 84),                                     # 12-13 rotor, mast
+    (140, 146, 160),                                                # 14 rotor blur
+    (255, 90, 60),                                                  # 15 nav light
+]
+
 # Each level's own colors, over the shared ones. A level's bank carries
 # every palette, so its enemies can reuse level 1's slots.
 LEVELS = {
     1: {},
     2: {"FAR": B_FAR, "MID": B_MID, "FG": B_FG, "TANK": JEEP, "BALLOON": TURRET, "JET": WORM},
+    3: {"FAR": S_FAR, "MID": S_MID, "FG": S_FG, "TANK": HOVER, "JET": GUNSHIP},
 }
-AURORA_WAVES = {1: AURORA_WAVE, 2: B_AURORA_WAVE}
+AURORA_WAVES = {1: AURORA_WAVE, 2: B_AURORA_WAVE, 3: S_AURORA_WAVE}
 
 
 def level_pal(level, name):

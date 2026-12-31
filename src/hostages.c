@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include "compounds.h"
 #include "game.h"
+#include "enemies.h"
+#include "level.h"
 #include "hostages.h"
 #include "hud.h"
 #include "input.h"
@@ -28,10 +30,37 @@ hostage_t hostages[MAX_ACTIVE_HOSTAGES];
 #define UNLOAD_EVERY 30      /* frames */
 #define WAVE_TIME 120        /* frames the last one waves at the door */
 
-/* Frames in hostages.png */
-#define HF_RUN 0  /* 0-3: side-profile run cycle */
-#define HF_WAVE 4 /* 4-5: waving arms overhead */
-#define HF_IDLE 6 /* 6: standing idle (HFLIP scans left/right) */
+/* Frames in hostages.png (gtools/chop/people.py) */
+#define HF_RUN 0 /* 0-5 */
+#define HF_ARMS_UP 6
+#define HF_SWEEP 7 /* both arms to the left */
+#define HF_HOP 8
+#define HF_STAND 9
+#define HF_COLD 10
+#define HF_CLIMB 11
+#define HF_FALL 12
+#define HF_DOWN 13
+#define HP_FLIP 0x80
+
+enum
+{
+    DO_RUN,
+    DO_WAVE,
+    DO_WAIT
+};
+
+#define RUN_FRAME 6     /* frames a picture of the run shows: 3 px, what the feet cover */
+#define RUN_SETTLE 6    /* frames standing before the run stops, so a short stop doesn't flicker */
+#define CLIMB_TIME 12   /* frames */
+#define FALL_TIME 10    /* frames falling, */
+#define DOWN_TIME 80    /* and until it is gone */
+
+/* Waving: the arms swing from side to side, then a hop or two. */
+static const uint8_t wave_poses[8] = {HF_ARMS_UP, HF_SWEEP, HF_ARMS_UP, HF_SWEEP | HP_FLIP,
+                                      HF_ARMS_UP, HF_HOP,   HF_ARMS_UP, HF_HOP};
+/* Waiting in the cold: looking about, and hugging themselves. */
+static const uint8_t wait_poses[8] = {HF_STAND, HF_COLD,           HF_COLD, HF_STAND | HP_FLIP,
+                                      HF_STAND, HF_STAND | HP_FLIP, HF_COLD, HF_STAND};
 
 static uint8_t unload_timer;
 
@@ -50,7 +79,7 @@ static hostage_t *free_slot(void)
         if (hostages[i].state == H_INACTIVE) {
             if (!slot)
                 slot = &hostages[i];
-        } else {
+        } else if (hostage_on_foot(&hostages[i])) {
             out++;
         }
     }
@@ -68,10 +97,29 @@ static int16_t wait_spot(uint8_t home, uint8_t n)
     return DOOR_X(home) + DOOR_W * 8 + ((n & 1) ? off : -off);
 }
 
+/* Is world x in the hole in the ice? Nobody walks there. */
+static bool in_water(int16_t x)
+{
+    return hole_x && abs(x - hole_x) < HOLE_REACH;
+}
+
+/* On its feet and off, in H_OUT or H_TO_BASE. */
+static void set_out(hostage_t *h)
+{
+    h->pose = HF_RUN;
+    h->timer = 0;
+    h->doing = DO_RUN;
+    h->still = 0;
+    h->move = 0;
+    h->left = false;
+}
+
 bool hostages_spawn(uint8_t home, int16_t x)
 {
+    if (in_water(x))
+        return false;
     for (uint8_t i = 0; i < MAX_ACTIVE_HOSTAGES; i++)
-        if (hostages[i].state != H_INACTIVE && abs(FROM_SUB(hostages[i].world_x) + 8 - x) < DOOR_CLEAR)
+        if (hostage_on_foot(&hostages[i]) && abs(FROM_SUB(hostages[i].world_x) + 8 - x) < DOOR_CLEAR)
             return false;
     hostage_t *h = free_slot();
     if (!h)
@@ -79,18 +127,16 @@ bool hostages_spawn(uint8_t home, int16_t x)
     h->state = H_OUT;
     h->world_x = TO_SUB(x - 8);
     h->home = home;
-    h->spot = HOSTAGES_PER_COMPOUND - compounds[home].hostages_remaining;
-    h->anim = 0;
-    h->timer = 0;
-    h->move = 0;
-    h->left = false;
+    /* From a big prison the 17th on take the first ones' places: by then they have gone. */
+    h->spot = (level->hostages[home] - compounds[home].hostages_remaining) & 15;
+    set_out(h);
     return true;
 }
 
 static void kill(hostage_t *h)
 {
-    small_explosion_spawn(FROM_SUB(h->world_x) + 8, HOSTAGE_Y + 8);
-    h->state = H_INACTIVE;
+    h->state = H_FALL;
+    h->timer = 0;
     lost_count++;
     sfx_enemy(SFX_HOSTAGE_DIE, SFX_PRI_TOP);
 }
@@ -101,7 +147,7 @@ bool hostages_check_hit(int16_t x, int16_t y)
         return false;
     for (uint8_t i = 0; i < MAX_ACTIVE_HOSTAGES; i++) {
         hostage_t *h = &hostages[i];
-        if (h->state != H_INACTIVE && abs(x - (FROM_SUB(h->world_x) + 8)) < 5) {
+        if (hostage_on_foot(h) && abs(x - (FROM_SUB(h->world_x) + 8)) < 5) {
             kill(h);
             return true;
         }
@@ -114,8 +160,10 @@ bool hostages_eaten(int16_t x, uint8_t reach)
     bool got = false;
     for (uint8_t i = 0; i < MAX_ACTIVE_HOSTAGES; i++) {
         hostage_t *h = &hostages[i];
-        if (h->state != H_INACTIVE && abs(x - (FROM_SUB(h->world_x) + 8)) < reach) {
+        if (hostage_on_foot(h) && abs(x - (FROM_SUB(h->world_x) + 8)) < reach) {
             kill(h);
+            h->state = H_INACTIVE; /* nothing left to fall */
+            small_explosion_spawn(FROM_SUB(h->world_x) + 8, HOSTAGE_Y + 8);
             got = true;
         }
     }
@@ -138,7 +186,7 @@ static bool blocked(hostage_t *h, int8_t dir)
 {
     for (uint8_t i = 0; i < MAX_ACTIVE_HOSTAGES; i++) {
         hostage_t *o = &hostages[i];
-        if (o == h || o->state == H_INACTIVE || o->state == H_WAVE || o->move == -dir)
+        if (o == h || !hostage_on_foot(o) || o->state == H_WAVE || o->move == -dir)
             continue;
         int16_t sep = FROM_SUB(o->world_x - h->world_x);
         if (dir > 0 ? (sep > 0 && sep < SPACING) : (sep < 0 && sep > -SPACING))
@@ -156,11 +204,35 @@ static bool walk(hostage_t *h, int16_t target)
         return true;
     int8_t dir = d > 0 ? 1 : -1;
     h->left = dir < 0;
-    if (!blocked(h, dir)) {
+    if (!blocked(h, dir) && !in_water(FROM_SUB(h->world_x) + 8 + dir * 4)) {
         h->move = dir;
         h->world_x += dir * RUN_SPEED;
     }
     return false;
+}
+
+/* Running while it moves; waving to a chopper nearby, or at the base's
+ * door; otherwise waiting. Each keeps its own time, so a crowd doesn't
+ * move as one. */
+static void animate(hostage_t *h, uint8_t i, bool near)
+{
+    if (h->move)
+        h->still = 0;
+    else if (h->still < 255)
+        h->still++;
+    uint8_t doing = h->state == H_WAVE ? DO_WAVE : (h->still < RUN_SETTLE ? DO_RUN : (near ? DO_WAVE : DO_WAIT));
+    if (doing != h->doing) {
+        h->doing = doing;
+        h->timer = doing == DO_RUN ? 0 : i * 23;
+    }
+    if (doing == DO_RUN) {
+        if (h->move && ++h->timer >= RUN_FRAME * 6)
+            h->timer = 0;
+        h->pose = (HF_RUN + h->timer / RUN_FRAME) | (h->left ? 0 : HP_FLIP);
+    } else {
+        h->timer++;
+        h->pose = doing == DO_WAVE ? wave_poses[(h->timer >> 3) & 7] : wait_poses[h->timer >> 5];
+    }
 }
 
 void hostages_update(void)
@@ -187,9 +259,7 @@ void hostages_update(void)
                 h->state = H_TO_BASE;
                 h->world_x = TO_SUB(ccx - 8);
                 h->spot = cargo_count == 0; /* 1: the last one */
-                h->anim = 0;
-                h->timer = 0;
-                h->move = 0;
+                set_out(h);
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
                 break;
             }
@@ -202,6 +272,11 @@ void hostages_update(void)
         hostage_t *h = &hostages[i];
         if (h->state == H_INACTIVE)
             continue;
+        if (!hostage_on_foot(h)) { /* only its picture is left */
+            if (++h->timer >= (h->state == H_CLIMB ? CLIMB_TIME : DOWN_TIME) || (h->state == H_CLIMB && !player_alive()))
+                h->state = H_INACTIVE;
+            continue;
+        }
         int16_t hx = FROM_SUB(h->world_x) + 8;
 
         if (crushing && abs(hx - ccx) < crush) {
@@ -220,7 +295,9 @@ void hostages_update(void)
             if (low && near) {
                 /* Run for the chopper; climb aboard once it is down. */
                 if (walk(h, ccx) && landed && abs(hx - ccx) < BOARD_RANGE && cargo_count < MAX_CARGO) {
-                    h->state = H_INACTIVE;
+                    h->state = H_CLIMB;
+                    h->timer = 0;
+                    h->left = ccx < hx;
                     cargo_count++;
                     sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
                     if (cargo_count == MAX_CARGO)
@@ -235,7 +312,7 @@ void hostages_update(void)
             if (walk(h, HOME_DOOR_X)) {
                 if (h->spot) {
                     h->state = H_WAVE;
-                    h->timer = 0;
+                    h->spot = 0; /* now counts the time */
                 } else {
                     saved(h);
                 }
@@ -243,7 +320,7 @@ void hostages_update(void)
             break;
 
         case H_WAVE:
-            if (++h->timer >= WAVE_TIME)
+            if (++h->spot >= WAVE_TIME)
                 saved(h);
             break;
 
@@ -251,36 +328,8 @@ void hostages_update(void)
             break;
         }
 
-        /* Running while moving; waving when signalling the chopper or at the
-         * base door; standing idle (scanning left and right) while waiting. */
-        if (h->state == H_WAVE) {
-            h->anim = HF_WAVE + ((h->timer / 10) & 1);
-        } else if (h->move) {
-            if (h->anim >= HF_WAVE) {
-                h->anim = HF_RUN;
-                h->timer = 0;
-            } else if (++h->timer > 6) {
-                h->timer = 0;
-                h->anim = HF_RUN + ((h->anim + 1) & 3);
-            }
-        } else if (near) {
-            if (h->anim < HF_WAVE || h->anim >= HF_IDLE) {
-                h->anim = HF_WAVE + (i & 1);
-                h->timer = (i * 5) & 7;
-            } else if (++h->timer > 9) {
-                h->timer = 0;
-                h->anim = HF_WAVE + ((h->anim - HF_WAVE) ^ 1);
-            }
-        } else {
-            if (h->anim != HF_IDLE) {
-                h->anim = HF_IDLE;
-                h->left = i & 1;
-                h->timer = (i * 7) & 15;
-            } else if (++h->timer > 24) {
-                h->timer = 0;
-                h->left = !h->left;
-            }
-        }
+        if (hostage_on_foot(h))
+            animate(h, i, near);
     }
 }
 
@@ -289,11 +338,23 @@ void hostages_render(void)
     for (uint8_t i = 0; i < MAX_ACTIVE_HOSTAGES; i++) {
         hostage_t *h = &hostages[i];
         uint8_t idx = SPR_HOSTAGE_START + i;
-        if (h->state == H_INACTIVE) {
+        uint8_t pose = h->pose;
+        int16_t y = HOSTAGE_Y;
+        if (h->state == H_CLIMB) {
+            /* A step up through the door, well under the rotor, and off
+             * with the chopper if it goes. */
+            pose = HF_CLIMB | (h->left ? 0 : HP_FLIP);
+            y += FROM_SUB(chopper_y) - GROUND_Y - (h->timer >> 2);
+        } else if (h->state == H_FALL) {
+            pose = (h->timer < FALL_TIME ? HF_FALL : HF_DOWN) | (h->left ? 0 : HP_FLIP);
+        }
+        if (h->state == H_INACTIVE || (h->state == H_FALL && h->timer > DOWN_TIME - 24 && (h->timer & 4))) {
             spr_hide(idx);
             continue;
         }
-        spr_place(idx, XRAM_IMG_HOSTAGES + h->anim * HOSTAGES_FRAME_BYTES, PAL_HOSTAGE, WH(16, 16),
-                  h->left ? OPT4 : OPT4_FLIP, FROM_SUB(h->world_x - camera_x), HOSTAGE_Y);
+        spr_place(idx, XRAM_IMG_HOSTAGES + (uint16_t)(pose & 0x7F) * HOSTAGES_FRAME_BYTES, PAL_HOSTAGE, WH(16, 16),
+                  pose & HP_FLIP ? OPT4_FLIP : OPT4, FROM_SUB(h->world_x - camera_x), y);
+        if (i % 3 == 1)
+            spr[idx].palette_ptr = TEXT_PAL_HOSTAGE2;
     }
 }

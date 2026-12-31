@@ -101,11 +101,11 @@
     "command": ".venv/bin/python gtools/generate_music.py --track stage2 --seed 77 --style 14 --vol 0,0,0,0,0,0,0 --patch 49,2E,26,58,FD,FE,FF --prog 1,0 --export-vgm"
   },
   "Stage3": {
-    "seed": 2026,
-    "style": 13,
-    "style_name": "fusion",
+    "seed": 311,
+    "style": 14,
+    "style_name": "airwolf",
     "vol": "0,0,0,0,0,0,0",
-    "patch": "41,04,23,30,FD,FE,FF",
+    "patch": "3D,2E,25,58,FD,FE,FF",
     "roles": "lead,arp,bass,pad,kick,snare,hat",
     "mood": {
       "key_root": 2,
@@ -117,13 +117,14 @@
       "arp_octave": 4,
       "bass_octave": 2,
       "use_drums": true,
-      "meter": "4/4"
+      "meter": "4/4",
+      "form": "song"
     },
-    "prog": "4,3",
-    "bpm": null,
+    "prog": "1,2",
+    "bpm": 150.0,
     "exported_vgm": true,
-    "date": "2026-10-17",
-    "command": ".venv/bin/python gtools/generate_music.py --track stage3 --seed 2026 --style 13 --vol 0,0,0,0,0,0,0 --patch 41,04,23,30,FD,FE,FF --prog 4,3 --export-vgm"
+    "date": "2026-12-31",
+    "command": ".venv/bin/python gtools/generate_music.py --track stage3 --seed 311 --style 14 --vol 0,0,0,0,0,0,0 --patch 3D,2E,25,58,FD,FE,FF --prog 1,2 --bpm 150 --export-vgm"
   },
   "Boss3": {
     "seed": 2026,

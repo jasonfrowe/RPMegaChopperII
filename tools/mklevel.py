@@ -34,7 +34,7 @@ def main():
             out += bytes(it["pad"])
             continue
         if "png" in it:
-            data = convert(str(ROOT / it["png"]), it["w"], it["h"])
+            data = convert(str(ROOT / it["png"]), it["w"], it["h"], it.get("bpp", 4))
             label = it["png"]
         else:
             data = (ROOT / it["bin"]).read_bytes()

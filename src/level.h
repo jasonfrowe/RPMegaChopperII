@@ -9,7 +9,8 @@
 enum
 {
     THEME_TUNDRA, /* tanks, the balloon, jets */
-    THEME_BOREAL  /* jeeps, rocket turrets, worms */
+    THEME_BOREAL, /* jeeps, rocket turrets, worms */
+    THEME_STRAIT  /* hovercraft, gunships, thin ice */
 };
 
 /* What changes from level to level and lap to lap. Times in frames. */
@@ -21,6 +22,7 @@ typedef struct
     uint16_t first_vehicle[4]; /* after each prison is opened, in order, its first tank or jeep shows */
     uint8_t air_trigger;       /* prisons opened before jets or worms come */
     uint8_t storm_peak;        /* how strong the storms get (STORM_MAX at most) */
+    uint8_t hostages[4];       /* in each prison, west to east: TOTAL_HOSTAGES in all, no more than 24 in one */
 } level_t;
 
 extern uint8_t level_theme; /* THEME_*: which bank, and which enemies */

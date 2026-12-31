@@ -22,7 +22,8 @@ On the title screen, left and right pick the sector to start in.
 4. The sector is clear when all 64 hostages are home or lost.
 
 Only a bomb dropped from high up destroys a tank, and they keep coming;
-their shells can't reach you up high. A mine balloon chases you once
+their shells can't reach you up high. On the ground you are warned
+when one is coming: lift off. A mine balloon chases you once
 hostages are out. Later, jets bomb you if you sit on the ground too long,
 and shoot you if you stay up high too long.
 Sector 2, the lakes: jeeps instead of tanks wait until they see you,
@@ -31,6 +32,13 @@ them, and so does any bomb. Missile launchers on the prison roofs lock
 on and fire fast homing rockets if you fly up out of the jeeps' reach:
 get low before the lock, or turn hard. Sit on the ground too long and a
 worm tunnels toward you: lift off, or bomb its ridge. It eats hostages.
+Sector 3, the strait: the ice breaks under a chopper that sits on it.
+When it cracks, lift off and land just past the cracks; the hostages
+follow. If it breaks it takes the chopper and everyone standing there.
+Hovercraft race you, but slide too far when you turn back, and their guns
+don't reach far up: hover over them and bomb them. Stay up high
+and a gunship comes to fight you: keep changing height, and hit it three
+times, or stay low until it leaves. The prison ships hold 8 to 24.
 After the last sector it goes round again, harder.
 Nothing attacks near the home base, east of the border flag. Now and
 then a blizzard blows in: it's hard to see and the wind pushes you about. If the chopper goes down, everyone

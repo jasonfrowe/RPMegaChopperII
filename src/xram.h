@@ -139,6 +139,7 @@ typedef struct
 /* VGA Mode 5: Custom 4bpp Sprites */
 #define xreg_vga_mode5(...) xreg(1, 0, 1, 5, __VA_ARGS__)
 #define MODE5_1BPP 0x00
+#define MODE5_2BPP 0x01
 #define MODE5_4BPP 0x02
 #define MODE5_CUSTOM 0x38
 #define MODE5_HFLIP 0x10
@@ -166,13 +167,14 @@ typedef struct
 #define SPR_FLAG (SPR_TARGET_START + SPR_TARGET_COUNT)
 #define SPR_BORDER_FLAG (SPR_FLAG + 1)
 #define SPR_TANK_START (SPR_BORDER_FLAG + 1)
-#define SPR_TANK_COUNT 4
-#define SPR_HOSTAGE_START (SPR_TANK_START + SPR_TANK_COUNT)
+#define SPR_TANK_COUNT 2
+#define SPR_GUN_START (SPR_TANK_START + SPR_TANK_COUNT) /* theirs */
+#define SPR_HOSTAGE_START (SPR_GUN_START + SPR_TANK_COUNT)
 #define SPR_HOSTAGE_COUNT 16
 #define SPR_BALLOON_START (SPR_HOSTAGE_START + SPR_HOSTAGE_COUNT)
 #define SPR_BALLOON_COUNT 4
 #define SPR_BOMB_START (SPR_BALLOON_START + SPR_BALLOON_COUNT)
-#define SPR_BOMB_COUNT 4
+#define SPR_BOMB_COUNT 1
 #define SPR_EBULLET_START (SPR_BOMB_START + SPR_BOMB_COUNT)
 #define SPR_EBULLET_COUNT 8
 #define SPR_BULLET_START (SPR_EBULLET_START + SPR_EBULLET_COUNT)
@@ -182,28 +184,54 @@ typedef struct
 #define SPR_JET_START (SPR_CHOPPER + 1)
 #define SPR_JET_COUNT 2
 #define SPR_EXPLOSION_START (SPR_JET_START + SPR_JET_COUNT)
-#define SPR_EXPLOSION_COUNT 6
+#define SPR_EXPLOSION_COUNT 4
 #define SPR_SMALLEXP_START (SPR_EXPLOSION_START + SPR_EXPLOSION_COUNT)
-#define SPR_SMALLEXP_COUNT 8
+#define SPR_SMALLEXP_COUNT 7
 #define SPR_SNOW_START (SPR_SMALLEXP_START + SPR_SMALLEXP_COUNT)
-#define SPR_SNOW_COUNT 24
+#define SPR_SNOW_COUNT 22
 #define SPR_TOTAL_COUNT (SPR_SNOW_START + SPR_SNOW_COUNT)
 
-/* Text: the status bar at the top, and a message box over the sky. */
+/* Text (hud.c). The status bar is HUD_H lines: its two rows of text on
+ * plane 2, the map's box and skyline on plane 1, the bar itself on plane 0.
+ * The message box is over the sky, on plane 2, its shadow on plane 1. */
 #define HUD_COLS 40
 #define HUD_ROWS 2
+#define HUD_TEXT_Y 4
+#define MAP_COLS (HILL_CELLS + 2)
+#define MAP_ROWS 3
+#define MAP_X 172 /* the box's left cell; the world starts a cell further in */
+#define MAP_Y 2
 #define MSG_COLS 40
-#define MSG_ROWS 6
-#define MSG_Y 40
+#define MSG_ROWS 8
+#define MSG_Y 32
 
-/* Room for the sound effects (SFX_BLOB_SIZE, from gtools/gen_sfx.py, is
- * 2772); sfx.c checks they fit. */
-#define SFX_DATA_MAX 2784
+/* The map's blips, on plane 2, a sprite list of their own. */
+#define BLIP_SPR_PRISON 0
+#define BLIP_SPR_HOME (BLIP_SPR_PRISON + NUM_COMPOUNDS)
+#define BLIP_SPR_BORDER (BLIP_SPR_HOME + 1)
+#define BLIP_SPR_PERSON (BLIP_SPR_BORDER + 1)
+#define BLIP_SPR_THREAT (BLIP_SPR_PERSON + 16)
+#define BLIP_THREATS 3
+#define BLIP_SPR_CHOPPER (BLIP_SPR_THREAT + BLIP_THREATS)
+#define BLIP_SPR_COUNT (BLIP_SPR_CHOPPER + 1)
 
 typedef struct
 {
     uint16_t c[16];
 } palette_t;
+
+/* images/text.bin (gtools/chop/text.py): mode 1 wants a font as every
+ * glyph's first line, then every glyph's second... We use 128 glyphs, so
+ * half of each of those pages is free, and holds what goes with the line. */
+typedef struct
+{
+    uint8_t glyphs[128];
+    palette_t pal;           /* this line's colors: they shade the letters */
+    mode1_config_t hud, msg; /* and the text programs that use them */
+    uint8_t spare[32];
+    palette_t extra; /* pages 0-4: see TEXT_PAL_* */
+} text_page_t;
+_Static_assert(sizeof(text_page_t) == 256, "a font page is 256 bytes");
 
 /* ------------------------------------------------------------------ */
 /* Full XRAM Memory Structure                                         */
@@ -219,15 +247,24 @@ typedef struct
     mode2_config_t far_config; /* Plane 0: sky, aurora, mountains */
     mode2_config_t mid_config; /* Plane 1: hills and forest */
     mode2_config_t fg_config;  /* Plane 2: the ground */
-    mode1_config_t hud_config; /* Plane 2: status bar */
-    mode1_config_t msg_config; /* Plane 2: message box */
+    mode1_config_t bar_config;    /* Plane 0: the status bar */
+    mode1_config_t map_config;    /* Plane 1: the map's box */
+    mode1_config_t shadow_config; /* Plane 1: the messages' shadow */
     mode5_csprite_t spr[SPR_TOTAL_COUNT];
+    mode5_csprite_t blip_spr[BLIP_SPR_COUNT];
+    mode1_4bpp_data_t bar[MAP_ROWS]; /* one column, repeated across */
+    mode1_4bpp_data_t map[MAP_ROWS][MAP_COLS];
     mode1_4bpp_data_t hud[HUD_ROWS][HUD_COLS];
     mode1_4bpp_data_t msg[MSG_ROWS][MSG_COLS];
 
     palette_t palettes[PAL_COUNT];
     uint8_t img_chopper[CHOPPER_FRAMES][CHOPPER_FRAME_BYTES];
-    uint8_t img_hostages[HOSTAGES_FRAMES][HOSTAGES_FRAME_BYTES];
+    /* The title has the logo here, the game the hostages: never both. */
+    union
+    {
+        uint8_t img_hostages[HOSTAGES_FRAMES][HOSTAGES_FRAME_BYTES];
+        uint8_t img_logo[LOGO_PIECES][LOGO_PIECE_BYTES];
+    };
     /* The level's enemies (level 1: tank, jet, balloon; level 2: jeep,
      * turret, rocket, worm, mound), from its bank. */
     uint8_t img_enemy[ENEMY_IMG_BYTES];
@@ -239,7 +276,7 @@ typedef struct
     uint8_t img_target[TARGET_FRAMES][TARGET_FRAME_BYTES];
     uint8_t img_snow[SNOW_FRAMES][SNOW_FRAME_BYTES];
     uint8_t img_gust[GUST_FRAMES][GUST_FRAME_BYTES];
-    uint8_t img_logo[LOGO_PIECES][LOGO_PIECE_BYTES];
+    uint8_t img_blips[BLIP_FRAMES][16];
 
     /* From the level's bank too, in one run: tiles, then maps. */
     uint8_t tiles_far[FAR_TILES][FAR_TILE_BYTES];
@@ -249,7 +286,7 @@ typedef struct
     uint8_t map_mid[MID_MAP_ROWS][MID_MAP_COLS];
     uint8_t map_fg[FG_MAP_ROWS][FG_MAP_COLS];
 
-    uint8_t sfx_data[SFX_DATA_MAX];
+    text_page_t text[8];
 } xram_layout_t;
 
 #define XRAM_OPL offsetof(xram_layout_t, opl)
@@ -260,8 +297,12 @@ _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page 
 #define XRAM_FAR_CONFIG offsetof(xram_layout_t, far_config)
 #define XRAM_MID_CONFIG offsetof(xram_layout_t, mid_config)
 #define XRAM_FG_CONFIG offsetof(xram_layout_t, fg_config)
-#define XRAM_HUD_CONFIG offsetof(xram_layout_t, hud_config)
-#define XRAM_MSG_CONFIG offsetof(xram_layout_t, msg_config)
+#define XRAM_BAR_CONFIG offsetof(xram_layout_t, bar_config)
+#define XRAM_MAP_CONFIG offsetof(xram_layout_t, map_config)
+#define XRAM_SHADOW_CONFIG offsetof(xram_layout_t, shadow_config)
+#define XRAM_BLIP_SPR offsetof(xram_layout_t, blip_spr)
+#define XRAM_BAR offsetof(xram_layout_t, bar)
+#define XRAM_MAP offsetof(xram_layout_t, map)
 #define XRAM_SPR offsetof(xram_layout_t, spr)
 #define XRAM_HUD offsetof(xram_layout_t, hud)
 #define XRAM_MSG offsetof(xram_layout_t, msg)
@@ -271,6 +312,8 @@ _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page 
 #define XRAM_IMG_HOSTAGES offsetof(xram_layout_t, img_hostages)
 #define XRAM_IMG_ENEMY offsetof(xram_layout_t, img_enemy)
 #define XRAM_IMG_TANK (XRAM_IMG_ENEMY + TANK_OFS)
+#define XRAM_IMG_TANKGUN (XRAM_IMG_ENEMY + TANKGUN_OFS)
+#define XRAM_IMG_JEEPGUN (XRAM_IMG_ENEMY + JEEPGUN_OFS)
 #define XRAM_IMG_JET (XRAM_IMG_ENEMY + JET_OFS)
 #define XRAM_IMG_BALLOON (XRAM_IMG_ENEMY + BALLOON_OFS)
 #define XRAM_IMG_JEEP (XRAM_IMG_ENEMY + JEEP_OFS)
@@ -278,6 +321,9 @@ _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page 
 #define XRAM_IMG_ROCKET (XRAM_IMG_ENEMY + ROCKET_OFS)
 #define XRAM_IMG_WORM (XRAM_IMG_ENEMY + WORM_OFS)
 #define XRAM_IMG_MOUND (XRAM_IMG_ENEMY + MOUND_OFS)
+#define XRAM_IMG_HOVER (XRAM_IMG_ENEMY + HOVER_OFS)
+#define XRAM_IMG_HOVERGUN (XRAM_IMG_ENEMY + HOVERGUN_OFS)
+#define XRAM_IMG_GUNSHIP (XRAM_IMG_ENEMY + GUNSHIP_OFS)
 #define XRAM_IMG_BOMB offsetof(xram_layout_t, img_bomb)
 #define XRAM_IMG_BULLET offsetof(xram_layout_t, img_bullet)
 #define XRAM_IMG_EXPLOSION offsetof(xram_layout_t, img_explosion)
@@ -294,7 +340,14 @@ _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page 
 #define XRAM_MAP_FAR offsetof(xram_layout_t, map_far)
 #define XRAM_MAP_MID offsetof(xram_layout_t, map_mid)
 #define XRAM_MAP_FG offsetof(xram_layout_t, map_fg)
-#define XRAM_SFX_DATA offsetof(xram_layout_t, sfx_data)
+#define XRAM_IMG_BLIPS offsetof(xram_layout_t, img_blips)
+#define XRAM_TEXT offsetof(xram_layout_t, text)
+#define XRAM_TEXT_PAGE(line, member) (XRAM_TEXT + (uint16_t)(line) * 256 + offsetof(text_page_t, member))
+/* The palettes in the pages' ends. */
+#define TEXT_PAL_SHADOW XRAM_TEXT_PAGE(0, extra)
+#define TEXT_PAL_BLIP(p) (XRAM_TEXT_PAGE(1 + ((p) >> 2), extra) + ((p) & 3) * 8) /* BLIP_PAL_* */
+#define TEXT_PAL_HOSTAGE2 XRAM_TEXT_PAGE(3, extra)
+#define TEXT_PAL_GUN XRAM_TEXT_PAGE(4, extra)
 /* The tiles and maps a level's bank fills, in one run. */
 #define XRAM_LEVEL_TILES_BYTES (XRAM_MAP_FG + sizeof(((xram_layout_t *)0)->map_fg) - XRAM_TILES_FAR)
 

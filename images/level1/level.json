@@ -4,18 +4,28 @@
    "png": "images/level1/tank.png",
    "w": 40,
    "h": 20,
-   "size": 1600
+   "bpp": 4,
+   "size": 800
+  },
+  {
+   "png": "images/level1/tankgun.png",
+   "w": 20,
+   "h": 20,
+   "bpp": 2,
+   "size": 800
   },
   {
    "png": "images/level1/jet.png",
    "w": 40,
    "h": 16,
+   "bpp": 4,
    "size": 640
   },
   {
    "png": "images/level1/balloon.png",
    "w": 32,
    "h": 32,
+   "bpp": 4,
    "size": 1536
   },
   {

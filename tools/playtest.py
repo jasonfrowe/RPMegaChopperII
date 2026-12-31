@@ -6,8 +6,13 @@ numbers move every build. Write {name} in a script instead, and this
 fills in the address of that symbol from the ELF. {name+1} works too.
 
 Built-in scripts (pass the name instead of a file):
+  screens  a screenshot of the title on each level, a start and the pause
   flight   take off and fly west, shooting and bombing, with screenshots
   rescue   breach a prison, land, load hostages, unload them at home
+  campaign empty every prison and clear the sector
+  ambush   sit under fire, without invulnerability
+  gameover lose every chopper
+  ice      level 3 (--stage 3): the ice breaks; the gunship comes
   soak     fly about holding fire through a full storm, invulnerable,
            printing dropped frames
 
@@ -29,11 +34,12 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILD = ROOT / "build" / "llvm-mos" / "release"
+BUILD = ROOT / "build" / "llvm-mos" / "release" / "RPMegaChopperII"
 ROM = BUILD / "RPMegaChopperII.rp6502"
 ELF = BUILD / "RPMegaChopperII.elf"
 NM = Path.home() / ".rp6502" / "llvm-mos" / "bin" / "llvm-nm"
-EMU = ROOT / "tools" / "rp6502-emu"
+# The build puts the emulator beside the ROM.
+EMU = BUILD / ("rp6502-emu.exe" if sys.platform == "win32" else "rp6502-emu")
 
 def le(v, n=4):
     return " ".join(f"${(v >> (8 * i)) & 0xFF:02X}" for i in range(n))
@@ -43,14 +49,16 @@ def _assets():
     """Where things are, from the generated src/gen/assets.h."""
     text = (ROOT / "src" / "gen" / "assets.h").read_text()
     defs = {k: int(v) for k, v in re.findall(r"#define (\w+) (-?\d+)\b", text)}
-    cols = [int(c) for c in re.search(r"compound_cols\[NUM_COMPOUNDS\] = \{([^}]*)\}", text).group(1).split(",")]
-    doors = [(c + defs["DOOR_COL"]) * 16 for c in cols]  # each door's left edge
+    rows = re.search(r"level_cols\[LEVEL_BANKS\]\[NUM_COMPOUNDS\] = \{(.*)\};", text).group(1)
+    doors = [[(int(c) + defs["DOOR_COL"]) * 16 for c in row.split(",")]  # each door's left edge
+             for row in re.findall(r"\{([^}]*)\}", rows)]
     home = (defs["HOME_PAD_X0"] + defs["HOME_PAD_X1"] - 40) // 2  # chopper x, on the pad
     return doors, home
 
 
-DOORS, HOME_X = _assets()  # west to east; the chopper lands at HOME_X at home
-EAST_DOOR = DOORS[-1]
+LEVEL_DOORS, HOME_X = _assets()  # a row a level, west to east; the chopper lands at HOME_X at home
+THIN_ICE = 2                     # the level (from 0) whose ice breaks under a landed chopper
+PRISONS = {THIN_ICE: (24, 20, 12, 8)}  # hostages in each, where they aren't 16 (level.c)
 
 
 # Put the chopper at world (x, y), hovering, with the camera on it.
@@ -59,112 +67,155 @@ def place(x, y):
             f"poke {{debug_warp_x}} {le(x, 2)}\n")
 
 
-BUILTIN = {
-    # Fly west from the helipad across the map, firing.
-    "flight": (
-        "run 30\n"
-        "shot \"{out}/01_title.png\"\n"
-        "press z\nrun 2\nrelease z\n"
-        "run 60\n"
-        "shot \"{out}/02_home_base.png\"\n"
-        "press w\nrun 30\nrelease w\n"
-        "press a\n"
-        + "".join("run 21\npress w\nrun 9\nrelease w\n" for _ in range(6))
-        + "shot \"{out}/03_in_flight.png\"\n"
-        "press z\n"
-        + "".join("run 21\npress w\nrun 9\nrelease w\n" for _ in range(6))
-        + "release z\n"
-        "shot \"{out}/04_firing.png\"\n"
-        "release a\n"
-        "press x\nrun 2\nrelease x\nrun 20\n"
-        "press z\nrun 2\nrelease z\nrun 20\n"
-        "shot \"{out}/05_bombing.png\"\n"
-        "run 60\n"
-        "shot \"{out}/06_tundra.png\"\n"
-        "dump {lag_frames} 2\n"
-        "dump {test_stats} 10\n"
-    ),
-    # Shoot open the nearest prison, land, load up, fly home and unload.
-    "rescue": (
-        "run 30\npress z\nrun 2\nrelease z\nrun 30\n"
-        "poke {chopper_invulnerable} 1\n"
-        + place(EAST_DOOR + 84, 172)
-        + "press a\nrun 2\nrelease a\nrun 4\n"
-        "press z\nrun 30\nrelease z\nrun 20\n"
-        "shot \"{out}/01_breach.png\"\n"
-        "dump {test_stats} 10\n"
-        + place(EAST_DOOR - 4, 150)
-        + "press s\nrun 40\nrelease s\n"
-        "run 400\n"
-        "shot \"{out}/02_boarding.png\"\n"
-        "run 1000\n"
-        "shot \"{out}/03_boarded.png\"\n"
-        "dump {test_stats} 10\n"
-        # Home: climb, then put it over the helipad and set it down.
-        "press w\nrun 10\nrelease w\n"
-        + place(HOME_X, 150)
-        + "press s\nrun 40\nrelease s\nrun 60\n"
-        "shot \"{out}/04_unloading.png\"\n"
-        "run 700\n"
-        "shot \"{out}/05_home.png\"\n"
-        "dump {test_stats} 10\n"
-        "dump {lag_frames} 2\n"
-    ),
-    # Empty every prison in turn and fly everyone home: the sector clears.
-    "campaign": (
-        "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
-        + "".join(
-            place(door + 84, 172)
-            + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\nrun 20\n"
-            + place(door - 4, 150)
-            + "press s\nrun 40\nrelease s\nrun 1500\n"
-            f"shot \"{{out}}/c{k}_loaded.png\"\n"
+def tap(key):
+    return f"press {key}\nrun 2\nrelease {key}\n"
+
+
+def sit(x, frames, hop):
+    """Land at x and stay to load up. On thin ice, hop: a short way along every
+    300 frames, and back."""
+    if not hop:
+        return place(x, 150) + f"press s\nrun 40\nrelease s\nrun {frames}\n"
+    return "".join(place(x + 48 * (k % 3 - 1), 160) + "press s\nrun 30\nrelease s\nrun 270\n"
+                   for k in range(-(-frames // 300)))
+
+
+def builtins(level):
+    """The built-in scripts, for a level (from 0)."""
+    DOORS = LEVEL_DOORS[level]
+    EAST_DOOR = DOORS[-1]
+    ice = level == THIN_ICE
+    return {
+        "screens": (
+            "run 60\nshot \"{out}/title1.png\"\n" + tap("right") + "run 30\nshot \"{out}/title2.png\"\n"
+            + tap("right") + "run 60\nshot \"{out}/title3.png\"\n" + tap("left") + "run 60\n"
+            + tap("left") + "run 10\n" + tap("z") + "run 60\nshot \"{out}/start.png\"\n"
+            + tap("enter") + "run 10\nshot \"{out}/pause.png\"\n"
+        ),
+        # Fly west from the helipad across the map, firing.
+        "flight": (
+            "run 30\n"
+            "shot \"{out}/01_title.png\"\n"
+            "press z\nrun 2\nrelease z\n"
+            "run 60\n"
+            "shot \"{out}/02_home_base.png\"\n"
+            "press w\nrun 30\nrelease w\n"
+            "press a\n"
+            + "".join("run 21\npress w\nrun 9\nrelease w\n" for _ in range(6))
+            + "shot \"{out}/03_in_flight.png\"\n"
+            "press z\n"
+            + "".join("run 21\npress w\nrun 9\nrelease w\n" for _ in range(6))
+            + "release z\n"
+            "shot \"{out}/04_firing.png\"\n"
+            "release a\n"
+            "press x\nrun 2\nrelease x\nrun 20\n"
+            "press z\nrun 2\nrelease z\nrun 20\n"
+            "shot \"{out}/05_bombing.png\"\n"
+            "run 60\n"
+            "shot \"{out}/06_tundra.png\"\n"
+            "dump {lag_frames} 2\n"
             "dump {test_stats} 10\n"
+        ),
+        # Shoot open the nearest prison, land, load up, fly home and unload.
+        "rescue": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\n"
+            "poke {chopper_invulnerable} 1\n"
+            + place(EAST_DOOR + 84, 172)
+            + "press a\nrun 2\nrelease a\nrun 4\n"
+            "press z\nrun 30\nrelease z\nrun 20\n"
+            "shot \"{out}/01_breach.png\"\n"
+            "dump {test_stats} 10\n"
+            + place(EAST_DOOR - 4, 150)
+            + "press s\nrun 40\nrelease s\n"
+            "run 400\n"
+            "shot \"{out}/02_boarding.png\"\n"
+            "run 1000\n"
+            "shot \"{out}/03_boarded.png\"\n"
+            "dump {test_stats} 10\n"
+            # Home: climb, then put it over the helipad and set it down.
             "press w\nrun 10\nrelease w\n"
             + place(HOME_X, 150)
-            + "press s\nrun 40\nrelease s\nrun 800\n"
+            + "press s\nrun 40\nrelease s\nrun 60\n"
+            "shot \"{out}/04_unloading.png\"\n"
+            "run 700\n"
+            "shot \"{out}/05_home.png\"\n"
             "dump {test_stats} 10\n"
-            for k, door in enumerate(reversed(DOORS))
-        )
-        + "run 400\nshot \"{out}/c_clear.png\"\ndump {test_stats} 10\n"
-    ),
-    # Real danger, no invulnerability: open the first prison, wait on the
-    # ground while the tanks roll in, then hover high above their flak,
-    # then sit on the ground at the second prison until the bomber comes.
-    "ambush": (
-        "run 30\npress z\nrun 2\nrelease z\nrun 30\n"
-        + place(EAST_DOOR + 84, 172)
-        + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\nrun 20\n"
-        "press s\nrun 30\nrelease s\nrun 400\n"
-        "shot \"{out}/a1_tanks.png\"\ndump {test_stats} 10\n"
-        "press w\nrun 100\nrelease w\n"
-        + "".join("press w\nrun 2\nrelease w\nrun 5\n" for _ in range(60))
-        + "shot \"{out}/a2_high.png\"\ndump {test_stats} 10\n"
-        "poke {chopper_invulnerable} 1\n"
-        + place(2372, 172)
-        + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"
-        "press s\nrun 30\nrelease s\n"
-        + "".join(f"run 60\nshot \"{{out}}/a3_ground_{k}.png\"\n" for k in range(8))
-        + "dump {test_stats} 10\n"
-    ),
-    # Free a prison, load up, then lose all three choppers (shot down by
-    # the test) and check the game ends.
-    "gameover": (
-        "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
-        + place(EAST_DOOR + 84, 172)
-        + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"
-        "press s\nrun 30\nrelease s\nrun 600\npoke {chopper_invulnerable} 0\n"
-        + "".join(place(EAST_DOOR + 84, 160) + "run 200\npoke {debug_kill} 1\nrun 240\n" for _ in range(3))
-        + "shot \"{out}/gameover.png\"\ndump {test_stats} 10\n"
-    ),
-    "soak": (
-        "run 30\npress z\nrun 2\nrelease z\npoke {chopper_invulnerable} 1\npoke {debug_storm} 16\n"
-        + "".join(
-            f"press {k}\nrun 120\nshot \"{{out}}/soak_{i}.png\"\ndump {{lag_frames}} 2\nrelease {k}\n"
-            for i, k in enumerate("wazwazxzdwzs")
-        )
-    ),
-}
+            "dump {lag_frames} 2\n"
+        ),
+        # Empty every prison in turn and fly everyone home: the sector clears.
+        "campaign": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
+            + "".join(
+                place(door + 84, 172)
+                + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\nrun 20\n"
+                + "".join(
+                    sit(door - 4, 1500, ice)
+                    + f"shot \"{{out}}/c{k}_loaded{trip}.png\"\n"
+                    "dump {test_stats} 10\n"
+                    "press w\nrun 10\nrelease w\n"
+                    + place(HOME_X, 150)
+                    + "press s\nrun 40\nrelease s\nrun 800\n"
+                    "dump {test_stats} 10\n"
+                    for trip in range(2 if PRISONS.get(level, (16,) * 4)[3 - k] > 16 else 1))
+                for k, door in enumerate(reversed(DOORS))
+            )
+            + "run 400\nshot \"{out}/c_clear.png\"\ndump {test_stats} 10\n"
+        ),
+        # Level 3: sit on the ice until it breaks, with hostages round the
+        # chopper; then a new chopper goes up high and meets the gunship.
+        "ice": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 60\npoke {chopper_invulnerable} 1\n"
+            + place(EAST_DOOR + 84, 172)
+            + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"
+            + place(EAST_DOOR + 60, 40) + "run 380\n" + place(EAST_DOOR + 60, 165)
+            + "press s\nrun 30\nrelease s\nrun 150\nshot \"{out}/i1_cracks.png\"\ndump {test_stats} 10\n"
+            "run 120\nshot \"{out}/i2_giving_way.png\"\nrun 70\npoke {chopper_invulnerable} 0\n"
+            "run 25\nshot \"{out}/i3_broken.png\"\nrun 40\nshot \"{out}/i4_broken.png\"\n"
+            "dump {test_stats} 10\nrun 600\npoke {chopper_invulnerable} 1\n"
+            + place(DOORS[-2] + 84, 172)
+            + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"
+            + place(DOORS[-2] + 116, 60)
+            + "".join(f"press w\nrun 2\nrelease w\nrun 6\n" + (f"shot \"{{out}}/g{k // 12}.png\"\n" if k % 12 == 11 else "")
+                      for k in range(72))
+            + "dump {lag_frames} 2\ndump {test_stats} 10\n"
+        ),
+        # Real danger, no invulnerability: open the first prison, wait on the
+        # ground while the tanks roll in, then hover high above their flak,
+        # then sit on the ground at the second prison until the bomber comes.
+        "ambush": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\n"
+            + place(EAST_DOOR + 84, 172)
+            + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\nrun 20\n"
+            "press s\nrun 30\nrelease s\nrun 400\n"
+            "shot \"{out}/a1_tanks.png\"\ndump {test_stats} 10\n"
+            "press w\nrun 100\nrelease w\n"
+            + "".join("press w\nrun 2\nrelease w\nrun 5\n" for _ in range(60))
+            + "shot \"{out}/a2_high.png\"\ndump {test_stats} 10\n"
+            "poke {chopper_invulnerable} 1\n"
+            + place(DOORS[-2] + 116, 172)
+            + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"
+            "press s\nrun 30\nrelease s\n"
+            + "".join(f"run 60\nshot \"{{out}}/a3_ground_{k}.png\"\n" for k in range(8))
+            + "dump {test_stats} 10\n"
+        ),
+        # Free a prison, load up, then lose all three choppers (shot down by
+        # the test) and check the game ends.
+        "gameover": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
+            + place(EAST_DOOR + 84, 172)
+            + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"
+            "press s\nrun 30\nrelease s\nrun 600\npoke {chopper_invulnerable} 0\n"
+            + "".join(place(EAST_DOOR + 84, 160) + "run 200\npoke {debug_kill} 1\nrun 240\n" for _ in range(3))
+            + "shot \"{out}/gameover.png\"\ndump {test_stats} 10\n"
+        ),
+        "soak": (
+            "run 30\npress z\nrun 2\nrelease z\npoke {chopper_invulnerable} 1\npoke {debug_storm} 16\n"
+            + "".join(
+                f"press {k}\nrun 120\nshot \"{{out}}/soak_{i}.png\"\ndump {{lag_frames}} 2\nrelease {k}\n"
+                for i, k in enumerate("wazwazxzdwzs")
+            )
+        ),
+    }
 
 
 def symbols():
@@ -185,13 +236,16 @@ def main():
     ap.add_argument("--stage", type=int, default=1, help="the stage a built-in script plays (1 up)")
     ap.add_argument("--phi2", help="6502 clock in kHz (default 8000); lower it to measure CPU headroom")
     args = ap.parse_args()
+    args.out = str(Path(args.out).resolve())
     Path(args.out).mkdir(parents=True, exist_ok=True)
-    text = BUILTIN.get(args.script)
+    text = builtins((args.stage - 1) % len(LEVEL_DOORS)).get(args.script)
     if text is None:
         text = Path(args.script).read_text()
     elif args.stage > 1:
         # Once the title is up: the C startup clears memory before that.
         text = text.replace("run 30\n", f"run 30\npoke {{first_level}} {le(args.stage - 1, 1)}\n", 1)
+    if not ROM.exists() or not EMU.exists():
+        sys.exit(f"{ROM} or its emulator is missing: build the llvm-mos/Release preset first")
     syms = symbols()
 
     def sub(m):
@@ -207,10 +261,13 @@ def main():
     text = re.sub(r"\{([\w.]+)(?:\+(\d+))?\}", sub, text)
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
         f.write(text)
-    cmd = [str(EMU), str(ROM), "--memseed", args.seed, "--mute", "--script", f.name]
+    cmd = [str(EMU), str(ROM), "--memseed", args.seed, "--mute", "--script", f.name,
+           "--save-file", f.name + ".sav"]  # the one beside the ROM is the player's
     if args.phi2:
         cmd += ["--phi2", args.phi2]
-    r = subprocess.run(cmd)
+    # The high score is a file in the current folder: keep the player's own out of it.
+    with tempfile.TemporaryDirectory() as cwd:
+        r = subprocess.run(cmd, cwd=cwd)
     sys.exit(r.returncode)
 
 
