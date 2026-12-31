@@ -9,7 +9,7 @@ void projectiles_update(void);
 void projectiles_render(void);
 
 /* Positions are world pixels; velocities subpixels per frame. */
-void bullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy);
+bool bullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy);
 /* A bomb falls straight down; dropped from high enough (BOMB_DEEP_HEIGHT
  * above landed height) it reaches tank depth, otherwise it bursts on the
  * ground short of the tanks. One at a time. */

@@ -25,8 +25,7 @@ hostage_t hostages[MAX_ACTIVE_HOSTAGES];
 #define SPACING 12           /* px: never closer than this behind the one ahead */
 #define DOOR_CLEAR 8         /* px: the next one waits until the doorway is this clear */
 #define CRUSH_HEIGHT 14      /* px above landed height */
-#define CRUSH_FRONT 8        /* px either side of the middle, facing the screen */
-#define CRUSH_SIDE 15        /* px, facing sideways */
+#define CRUSH 12             /* px either side of the middle */
 #define UNLOAD_EVERY 30      /* frames */
 #define WAVE_TIME 120        /* frames the last one waves at the door */
 
@@ -244,7 +243,6 @@ void hostages_update(void)
     bool at_home = landed && cx >= HOME_PAD_MIN_X && cx <= HOME_PAD_MAX_X;
     bool crushing = player_alive() && !landed && chopper_y > GROUND_Y_SUB - TO_SUB(CRUSH_HEIGHT) &&
                     !(in_held & IN_UP);
-    uint8_t crush = chopper_heading == FACING_FRONT ? CRUSH_FRONT : CRUSH_SIDE;
 
     /* Let passengers off at home, one every UNLOAD_EVERY frames. The last
      * one off waves at the door before going in. */
@@ -279,7 +277,7 @@ void hostages_update(void)
         }
         int16_t hx = FROM_SUB(h->world_x) + 8;
 
-        if (crushing && abs(hx - ccx) < crush) {
+        if (crushing && abs(hx - ccx) < CRUSH) {
             kill(h);
             msg_flash("CAREFUL! YOU LANDED ON A HOSTAGE", C_RED, 120);
             continue;

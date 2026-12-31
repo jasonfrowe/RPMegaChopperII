@@ -18,6 +18,7 @@ extern int32_t chopper_y;       /* subpixels, top of the sprite */
 extern int16_t chopper_vel_x;
 extern int16_t chopper_vel_y;
 extern chopper_heading_t chopper_heading;
+extern uint8_t rounds, bombs;   /* left to fire, and to drop */
 extern player_status_t player_status;
 extern bool chopper_is_landed;
 /* For test scripts (tools/playtest.py), which write them from outside:

@@ -12,6 +12,7 @@ Built-in scripts (pass the name instead of a file):
   campaign empty every prison and clear the sector
   ambush   sit under fire, without invulnerability
   gameover lose every chopper
+  load     run out of rounds and bombs, and reload at home
   ice      level 3 (--stage 3): the ice breaks; the gunship comes
   soak     fly about holding fire through a full storm, invulnerable,
            printing dropped frames
@@ -108,8 +109,8 @@ def builtins(level):
             + "release z\n"
             "shot \"{out}/04_firing.png\"\n"
             "release a\n"
-            "press x\nrun 2\nrelease x\nrun 20\n"
-            "press z\nrun 2\nrelease z\nrun 20\n"
+            "press x\nrun 8\nshot \"{out}/04b_turning.png\"\nrelease x\nrun 14\n"
+            "press c\nrun 2\nrelease c\nrun 20\n"
             "shot \"{out}/05_bombing.png\"\n"
             "run 60\n"
             "shot \"{out}/06_tundra.png\"\n"
@@ -197,6 +198,22 @@ def builtins(level):
             "press s\nrun 30\nrelease s\n"
             + "".join(f"run 60\nshot \"{{out}}/a3_ground_{k}.png\"\n" for k in range(8))
             + "dump {test_stats} 10\n"
+        ),
+        # The load: turn, fire and bomb until there is nothing left, reload at
+        # home. Dumps rounds, bombs, and which way it is turned (-8 left, 8 right).
+        "load": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
+            + place(EAST_DOOR + 400, 60)
+            + "".join(f"press {k}\nrun {n}\nrelease {k}\ndump {{turned}} 1\n"
+                      for k, n in (("e", 20), ("e", 6), ("q", 5), ("e", 3), ("e", 20), ("x", 20), ("x", 20)))
+            + "press z\nrun 5\nshot \"{out}/w1_firing.png\"\n"
+            + "press w\nrun 100\nrelease w\ndump {rounds} 1\npress w\nrun 100\nrelease w\ndump {rounds} 1\n"
+            "press w\nrun 250\nrelease w\nrelease z\ndump {rounds} 1\nshot \"{out}/w2_empty.png\"\n"
+            + "press c\nrun 2\nrelease c\npress w\nrun 60\nrelease w\ndump {bombs} 1\n" * 9
+            + "press c\nrun 2\nrelease c\nshot \"{out}/w3_no_bombs.png\"\n"
+            + place(HOME_X, 150)
+            + "press s\nrun 40\nrelease s\ndump {rounds} 1\ndump {bombs} 1\nrun 90\ndump {rounds} 1\ndump {bombs} 1\n"
+            "shot \"{out}/w4_reloaded.png\"\ndump {lag_frames} 2\n"
         ),
         # Free a prison, load up, then lose all three choppers (shot down by
         # the test) and check the game ends.

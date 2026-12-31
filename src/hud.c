@@ -151,20 +151,23 @@ void hud_num(uint8_t col, uint8_t row, uint32_t val, uint8_t width, uint8_t fg)
     hud_text(col, row, buf, fg);
 }
 
-static void two_digits(uint8_t col, uint8_t val, uint8_t fg)
+static void two_digits(uint8_t row, uint8_t col, uint8_t val, uint8_t fg)
 {
-    put(&hud_grid[0][col], '0' + val / 10, fg);
-    put(&hud_grid[0][col + 1], '0' + val % 10, fg);
+    put(&hud_grid[row][col], '0' + val / 10, fg);
+    put(&hud_grid[row][col + 1], '0' + val % 10, fg);
 }
 
 /*
  * Row 0: 000000 [home]00/64 [cross]00 [chopper]3
- * Row 1: a seat for each passenger, and FULL
+ * Row 1: a seat for each passenger, the rounds and the bombs left
  */
 #define COL_SAVED 7
 #define COL_LOST 14
 #define COL_LIVES 18
-#define COL_FULL (MAX_CARGO + 1)
+#define COL_ROUNDS MAX_CARGO /* up to the map, at column 21 */
+#define COL_BOMBS (COL_ROUNDS + 3)
+#define LOW_ROUNDS 15
+#define LOW_BOMBS 2
 
 void hud_update(void)
 {
@@ -173,11 +176,11 @@ void hud_update(void)
         hud_num(0, 0, score, 6, C_WHITE);
     }
     put(&hud_grid[0][COL_SAVED], G_HOME, C_LGREEN);
-    two_digits(COL_SAVED + 1, saved_count, C_LGREEN);
+    two_digits(0, COL_SAVED + 1, saved_count, C_LGREEN);
     hud_text(COL_SAVED + 3, 0, "/64", C_DIM);
     uint8_t c = lost_count ? C_RED : C_DIM;
     put(&hud_grid[0][COL_LOST], G_LOST, c);
-    two_digits(COL_LOST + 1, lost_count, c);
+    two_digits(0, COL_LOST + 1, lost_count, c);
     /* Choppers in reserve, not counting the one flying: at 0 it is the last.
      * One that is shot down has already been taken off `lives`. */
     uint8_t reserve = player_alive() ? lives - 1 : lives;
@@ -193,7 +196,11 @@ void hud_update(void)
         else
             put(&hud_grid[1][i], G_SEAT, C_DIM);
     }
-    hud_text(COL_FULL, 1, full && (frame_count & 32) ? "FULL" : "    ", C_GOLD);
+/* What is left to fire and to drop: orange when it is getting low. */
+    put(&hud_grid[1][COL_ROUNDS], G_ROUNDS, C_GOLD);
+    two_digits(1, COL_ROUNDS + 1, rounds, rounds > LOW_ROUNDS ? C_WHITE : C_ORANGE);
+    put(&hud_grid[1][COL_BOMBS], G_BOMBS, C_GOLD);
+    put(&hud_grid[1][COL_BOMBS + 1], '0' + bombs, bombs > LOW_BOMBS ? C_WHITE : C_ORANGE);
     hud_dirty = true;
 }
 

@@ -17,7 +17,7 @@ def run(a):
     stage,y,seed=a; D=p.LEVEL_DOORS[stage-1][-1]
     t=f"run {30+seed*7}\npoke {{first_level}} {stage-1}\npoke {{lfsr_state}} {p.le(seed*7919+4321&65535|1,2)}\n"+p.tap("z")+f"run {30+seed*3}\npoke {{chopper_invulnerable}} 1\n"
     t+=p.place(D+84,172)+"press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"+p.place(D+84,60)+hover(700+seed*17)
-    t+="press x\nrun 2\nrelease x\nrun 24\npress x\nrun 2\nrelease x\nrun 24\n"+p.place(D-560,y)+hover(130)
+    t+="press x\nrun 2\nrelease x\nrun 24\n"+p.place(D-560,y)+hover(130)
     t+=p.place(D-560,y)+"poke {chopper_invulnerable} 0\npress d\n"
     dump=f"dump {{ebullets}} {N*15}\ndump {{test_stats}} 10\n"
     for i in range(36): t+="press w\nrun 3\nrelease w\n"+dump+"run 5\n"+dump+"run 5\n"+dump

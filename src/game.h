@@ -63,7 +63,7 @@ extern uint8_t compound_cols[NUM_COMPOUNDS];
 #define SCROLL_RIGHT_EDGE (SCREEN_W / 2 + 40 - CHOPPER_W)
 
 /* Flight */
-#define TURN_DURATION 12
+#define TURN_HALF 8 /* frames from facing one side to facing the screen: a turn is twice that */
 #define MAX_SPEED (2 * ONE_PIXEL + 8) /* 2.5 px/frame */
 #define ACCEL_RATE 1
 #define FRICTION_RATE 1
@@ -72,6 +72,9 @@ extern uint8_t compound_cols[NUM_COMPOUNDS];
 #define DIVE_SPEED 28
 
 #define MAX_CARGO 16
+/* A chopper's load, made up again on the helipad. */
+#define MAX_ROUNDS 60
+#define MAX_BOMBS 8
 #define TOTAL_HOSTAGES 64 /* in every level, shared out by level->hostages */
 #define STARTING_LIVES 3
 
@@ -87,7 +90,6 @@ typedef enum
 typedef enum
 {
     FACING_LEFT = -1,
-    FACING_FRONT = 0,
     FACING_RIGHT = 1
 } chopper_heading_t;
 

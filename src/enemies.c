@@ -40,7 +40,7 @@ tank_t tanks[TANKS_ACTIVE];
 zone_tank_t zone[NUM_COMPOUNDS][TANKS_PER_BASE];
 bool opened[NUM_COMPOUNDS];
 static uint16_t roll_timer[NUM_COMPOUNDS];
-#define GLIDE_SLOW 24  /* subpixels a frame: the most a chopper facing the screen does */
+#define GLIDE_SLOW 24  /* subpixels a frame: slower than this it is lining up, not going by */
 #define GLIDE_LEAD 6   /* px ahead of it for each one over that: 96 flat out */
 #define GLIDE_RESUME 32 /* TANK_RESUME, for one that glides: it settles, and can be bombed */
 int16_t hole_x;

@@ -3,8 +3,10 @@ A helicopter rescue game for the Picocomputer 6502.
 
                  Keyboard       Gamepad
 Fly              Arrows / WASD  D-pad / left stick
-Fire / bomb      Z / J / Space  A (or R1)
-Turn             X / K / C      X
+Fire             Z / J / Space  A or RT
+Bomb             C / L          B or LT
+Turn             X / K          X
+Turn left, right Q, E           LB, RB
 Pause            Enter / P /Esc Start
 Menus            Enter, Esc     A, B
 
@@ -12,9 +14,9 @@ The pause has the way to the title, and the title has QUIT.
 
 HOW TO PLAY
 On the title screen, left and right pick the sector to start in.
-1. Shoot the red-marked blast door of a prison, or turn to face the
-   screen and drop a bomb on it. Speeding up tips the nose, and the
-   cannon, down.
+1. Shoot the red-marked blast door of a prison, or drop a bomb on it.
+   Speeding up tips the nose, and the cannon, down. You carry 60 rounds
+   and 8 bombs: land on the helipad at home to reload.
 2. Land near the hostages. They run to the chopper and climb aboard,
    16 at most. Don't come down on top of them.
 3. Fly them home to the helipad by the medical station at the east end,

@@ -28,7 +28,7 @@ typedef struct
 
 uint8_t mg_life;
 static shot_t bullets[SPR_BULLET_COUNT];
-static shot_t bombs[SPR_BOMB_COUNT];
+static shot_t bombs_out[SPR_BOMB_COUNT];
 static shot_t ebullets[SPR_EBULLET_COUNT];
 static boom_t booms[SPR_EXPLOSION_COUNT];
 static boom_t pops[SPR_SMALLEXP_COUNT];
@@ -36,13 +36,13 @@ static boom_t pops[SPR_SMALLEXP_COUNT];
 void projectiles_init(void)
 {
     for (uint8_t i = 0; i < SPR_BULLET_COUNT; i++) bullets[i].active = false;
-    for (uint8_t i = 0; i < SPR_BOMB_COUNT; i++) bombs[i].active = false;
+    for (uint8_t i = 0; i < SPR_BOMB_COUNT; i++) bombs_out[i].active = false;
     for (uint8_t i = 0; i < SPR_EBULLET_COUNT; i++) ebullets[i].active = false;
     for (uint8_t i = 0; i < SPR_EXPLOSION_COUNT; i++) booms[i].active = false;
     for (uint8_t i = 0; i < SPR_SMALLEXP_COUNT; i++) pops[i].active = false;
 }
 
-static void spawn(shot_t *pool, uint8_t n, int16_t x, int16_t y, int16_t vx, int16_t vy)
+static bool spawn(shot_t *pool, uint8_t n, int16_t x, int16_t y, int16_t vx, int16_t vy)
 {
     for (uint8_t i = 0; i < n; i++) {
         if (!pool[i].active) {
@@ -52,14 +52,15 @@ static void spawn(shot_t *pool, uint8_t n, int16_t x, int16_t y, int16_t vx, int
             pool[i].vx = vx;
             pool[i].vy = vy;
             pool[i].age = 0;
-            return;
+            return true;
         }
     }
+    return false;
 }
 
-void bullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy)
+bool bullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy)
 {
-    spawn(bullets, SPR_BULLET_COUNT, x, y, vx, vy);
+    return spawn(bullets, SPR_BULLET_COUNT, x, y, vx, vy);
 }
 
 #define BOMB_SPEED TO_SUB(3)
@@ -69,7 +70,7 @@ void bullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy)
 bool bomb_in_air(void)
 {
     for (uint8_t i = 0; i < SPR_BOMB_COUNT; i++)
-        if (bombs[i].active)
+        if (bombs_out[i].active)
             return true;
     return false;
 }
@@ -77,7 +78,7 @@ bool bomb_in_air(void)
 void bomb_spawn(int16_t x, int16_t y, bool deep)
 {
     /* vx holds the row where it bursts. */
-    spawn(bombs, 1, x, y, deep ? BOMB_DEEP_Y : BOMB_SHALLOW_Y, BOMB_SPEED);
+    spawn(bombs_out, 1, x, y, deep ? BOMB_DEEP_Y : BOMB_SHALLOW_Y, BOMB_SPEED);
 }
 
 void ebullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy, uint8_t kind)
@@ -181,7 +182,7 @@ void projectiles_update(void)
     }
 
     for (uint8_t i = 0; i < SPR_BOMB_COUNT; i++) {
-        shot_t *b = &bombs[i];
+        shot_t *b = &bombs_out[i];
         if (!b->active)
             continue;
         b->y += b->vy;
@@ -298,7 +299,7 @@ void projectiles_render(void)
             spr_hide(SPR_BULLET_START + i);
     }
     for (uint8_t i = 0; i < SPR_BOMB_COUNT; i++) {
-        shot_t *b = &bombs[i];
+        shot_t *b = &bombs_out[i];
         if (b->active)
             spr_place(SPR_BOMB_START + i, XRAM_IMG_BOMB + ((frame_count >> 2) & 1) * BOMB_FRAME_BYTES, PAL_FX,
                       WH(8, 8), OPT4, FROM_SUB(b->x) - cam, FROM_SUB(b->y));

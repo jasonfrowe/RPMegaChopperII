@@ -151,8 +151,17 @@ down, of its middle), it stops, drops (starting at 1 px/frame, gravity
 
 ## Where the sequel departs on purpose
 
-(The turn button working in the air only, and nothing else new about
-turning, is the original's rule.)
+- **The controls:** the cannon and the bombs have a button each, and both
+  work whichever way the chopper faces, and while it turns. (The original
+  has one button: bombs facing the screen, the cannon facing sideways.) A
+  press turns it all the way to the other side, in 16 frames, and it can be
+  turned back halfway; it no longer stops facing the screen. Turning works in
+  the air only, as in the original.
+- **A limited load:** 60 rounds (held down, 7 s) and 8 bombs. On the helipad
+  they come back at a round a frame and a bomb every 10 frames. A new chopper
+  is full.
+- **Crushing:** 12 px either side of the middle, in place of 8 facing the
+  screen and 15 facing sideways.
 
 - **Waiting spots:** the original sends each hostage to one of four spots
   near its prison by slot number, so they still bunch at the door. The

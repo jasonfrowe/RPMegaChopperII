@@ -237,7 +237,7 @@ static void enter_title(void)
         hud_text(24, 0, "SAVED", C_LGREEN);
         hud_num(30, 0, hiscore_saved, hiscore_saved < 100 ? 2 : (hiscore_saved < 1000 ? 3 : 5), C_WHITE);
     }
-    hud_text(3, 1, "ARROWS FLY  Z FIRE/BOMB  X TURN", C_GREY);
+    hud_text(3, 1, "ARROWS FLY  Z GUN  C BOMB  X TURN", C_GREY);
     msg_clear();
     msg_center(3, "OPERATION NORTHERN LIGHTS", C_AURORA);
     if (first_level >= LEVEL_BANKS)

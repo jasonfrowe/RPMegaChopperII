@@ -28,7 +28,10 @@ static const keymap_t keymap[] = {
     {HID_KEY_SPACE, IN_FIRE | IN_OK},
     {HID_KEY_X, IN_ROTATE},
     {HID_KEY_K, IN_ROTATE},
-    {HID_KEY_C, IN_ROTATE},
+    {HID_KEY_C, IN_BOMB},
+    {HID_KEY_L, IN_BOMB},
+    {HID_KEY_Q, IN_FACE_L},
+    {HID_KEY_E, IN_FACE_R},
     {HID_KEY_ENTER, IN_START | IN_OK},
     {HID_KEY_P, IN_START},
     {HID_KEY_ESCAPE, IN_START | IN_BACK},
@@ -42,9 +45,12 @@ static const struct
     uint16_t bits;
 } padmap[] = {
     {2, GAMEPAD_BTN0_A, IN_FIRE | IN_OK},
-    {2, GAMEPAD_BTN0_R1, IN_FIRE},
-    {2, GAMEPAD_BTN0_B, IN_BACK},
+    {2, GAMEPAD_BTN0_B, IN_BOMB | IN_BACK},
     {2, GAMEPAD_BTN0_X, IN_ROTATE},
+    {2, GAMEPAD_BTN0_L1, IN_FACE_L},
+    {2, GAMEPAD_BTN0_R1, IN_FACE_R},
+    {3, GAMEPAD_BTN1_L2, IN_BOMB},
+    {3, GAMEPAD_BTN1_R2, IN_FIRE},
     {3, GAMEPAD_BTN1_START, IN_START},
 };
 

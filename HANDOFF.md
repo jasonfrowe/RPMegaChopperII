@@ -1,8 +1,10 @@
 # Handoff: 2026-12-31
 
 ## State
+Controls and load, played and approved by the user: a button each for the cannon and the bombs, both working whichever way the chopper faces; one press
+turns it right round; 60 rounds and 8 bombs (`MAX_ROUNDS`, `MAX_BOMBS`), made up on the helipad. Why the load: holding fire while flying low killed everything.
+
 Three sectors, the tundra, the lakes and the strait, then round again, harder: the user wants more levels as we go, and no ending. SDK 0.47.
-**Nothing from today is committed.**
 
 First round (the user tried it on the real machine and likes the new screen and hostages):
 - A new status bar and map, framed messages, 14-frame hostages, a new explosion, `playtest.py` repaired.

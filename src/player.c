@@ -1,6 +1,7 @@
 #include <rp6502.h>
 #include <stdlib.h>
 #include "game.h"
+#include "hud.h"
 #include "input.h"
 #include "level.h"
 #include "player.h"
@@ -21,10 +22,13 @@ volatile bool chopper_invulnerable;
 volatile int16_t debug_warp_x, debug_warp_y;
 volatile uint8_t debug_kill;
 
-static chopper_heading_t next_heading;
-static int8_t last_side; /* the side faced before turning to the front */
-static bool is_turning;
-static uint8_t turn_timer;
+uint8_t rounds, bombs;
+
+/* Which way it is turned, from -TURN_HALF, facing left, to TURN_HALF, facing
+ * right, a step a frame toward turn_to. It flies, and fires, to the side
+ * it has turned most to. */
+static int8_t turned, turn_to;
+static uint8_t reload_timer;
 static uint8_t fire_cooldown;
 static uint8_t respawn_timer;
 static uint8_t blink; /* frames of flicker after respawning */
@@ -47,6 +51,7 @@ enum
     F_FRONT = 8,
     F_BANK = 10,
 };
+#define TURN_FRONT 3 /* it shows its front within this of facing the screen */
 static uint8_t frame;
 static bool flip; /* drawn facing right */
 
@@ -58,10 +63,9 @@ void player_init(void)
     chopper_vel_x = 0;
     chopper_vel_y = 0;
     chopper_heading = FACING_LEFT;
-    next_heading = FACING_LEFT;
-    last_side = -1;
-    is_turning = false;
-    turn_timer = 0;
+    turned = turn_to = -TURN_HALF;
+    rounds = MAX_ROUNDS;
+    bombs = MAX_BOMBS;
     chopper_is_landed = true;
     fire_cooldown = 0;
     respawn_timer = 0;
@@ -106,29 +110,62 @@ static void accel(int8_t dir, int16_t limit)
         chopper_vel_x += ACCEL_RATE;
 }
 
+static void drop_bomb(void)
+{
+    /* One in the air at a time, one per press. */
+    if (bomb_in_air())
+        return;
+    if (!bombs) {
+        msg_flash("NO BOMBS LEFT - RELOAD AT HOME", C_ORANGE, 90);
+        return;
+    }
+    bombs--;
+    /* On level 1 only a bomb dropped from high up reaches the tanks
+     * (the original's rule); on the others every bomb does. */
+    bool deep = level_theme != THEME_TUNDRA || chopper_y < GROUND_Y_SUB - TO_SUB(BOMB_DEEP_HEIGHT);
+    bomb_spawn(chopper_cx() - 4, FROM_SUB(chopper_y) + CHOPPER_H - 8, deep);
+    sfx_player(SFX_BOMB_DROP, SFX_PRI_EVENT);
+}
+
 static void fire(void)
 {
-    int16_t px = FROM_SUB(chopper_world_x);
-    int16_t py = FROM_SUB(chopper_y);
-    if (chopper_heading == FACING_FRONT) {
-        /* One bomb at a time, one per press. */
-        if (!(in_pressed & IN_FIRE) || bomb_in_air())
-            return;
-        /* On level 1 only a bomb dropped from high up reaches the tanks
-         * (the original's rule); on level 2 every bomb does. */
-        bool deep = level_theme != THEME_TUNDRA || chopper_y < GROUND_Y_SUB - TO_SUB(BOMB_DEEP_HEIGHT);
-        bomb_spawn(px + CHOPPER_W / 2 - 4, py + CHOPPER_H - 8, deep);
-        sfx_player(SFX_BOMB_DROP, SFX_PRI_EVENT);
+    if (!rounds) {
+        if (in_pressed & IN_FIRE)
+            msg_flash("OUT OF AMMO - RELOAD AT HOME", C_ORANGE, 90);
         return;
     }
     /* The cannon points where the nose does: down while speeding up,
      * up while braking. */
+    int16_t px = FROM_SUB(chopper_world_x);
+    int16_t py = FROM_SUB(chopper_y);
     int8_t d = (int8_t)chopper_heading;
     int8_t vy = frame == F_NOSE_DOWN ? CANNON_DOWN : (frame == F_NOSE_UP ? -CANNON_UP : 0);
     int16_t muzzle = d < 0 ? px + CANNON_IN : px + CHOPPER_W - CANNON_IN;
-    bullet_spawn(muzzle - 4, py + (vy > 0 ? 14 : (vy < 0 ? 10 : 12)), d * CANNON_SPEED + chopper_vel_x, vy);
+    if (!bullet_spawn(muzzle - 4, py + (vy > 0 ? 14 : (vy < 0 ? 10 : 12)), d * CANNON_SPEED + chopper_vel_x, vy))
+        return;
+    if (!--rounds)
+        msg_flash("OUT OF AMMO - RELOAD AT HOME", C_ORANGE, 120);
     sfx_player(SFX_VULCAN, SFX_PRI_FIRE);
     fire_cooldown = 7;
+}
+
+/* On the helipad the load is made up: a round a frame, and a bomb every so often. */
+#define RELOAD_BOMB 10
+
+static void reload(void)
+{
+    int16_t px = FROM_SUB(chopper_world_x);
+    if (!chopper_is_landed || px < HOME_PAD_MIN_X || px > HOME_PAD_MAX_X || (rounds == MAX_ROUNDS && bombs == MAX_BOMBS))
+        return;
+    if (rounds < MAX_ROUNDS)
+        rounds++;
+    if (++reload_timer >= RELOAD_BOMB) {
+        reload_timer = 0;
+        if (bombs < MAX_BOMBS)
+            bombs++;
+    }
+    if (rounds == MAX_ROUNDS && bombs == MAX_BOMBS)
+        sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
 }
 
 void player_update(void)
@@ -179,56 +216,40 @@ void player_update(void)
     }
     chopper_is_landed = chopper_y >= GROUND_Y_SUB;
 
-    /* Turning: left -> front -> right and back, one step per press, in the
-     * air only, as in the original. */
-    if ((in_pressed & IN_ROTATE) && !is_turning && !chopper_is_landed) {
-        if (chopper_heading != FACING_FRONT) {
-            last_side = (int8_t)chopper_heading;
-            next_heading = FACING_FRONT;
-        } else {
-            next_heading = (chopper_heading_t)(-last_side);
-        }
-        is_turning = true;
-        turn_timer = TURN_DURATION;
+    /* Turning, in the air only, as in the original; but all the way to the
+     * other side at a press, and back again if told to halfway. */
+    if (!chopper_is_landed) {
+        if (in_pressed & IN_ROTATE)
+            turn_to = -turn_to;
+        else if (in_pressed & IN_FACE_L)
+            turn_to = -TURN_HALF;
+        else if (in_pressed & IN_FACE_R)
+            turn_to = TURN_HALF;
+    }
+    if (turned != turn_to) {
+        turned += turned < turn_to ? 1 : -1;
+        if (turned)
+            chopper_heading = turned < 0 ? FACING_LEFT : FACING_RIGHT;
     }
 
     int8_t stick = (in_held & IN_LEFT) ? -1 : ((in_held & IN_RIGHT) ? 1 : 0);
     if (chopper_is_landed)
         stick = 0;
 
-    if (is_turning) {
-        int8_t side = chopper_heading != FACING_FRONT ? (int8_t)chopper_heading : (int8_t)next_heading;
-        frame = F_QUARTER;
-        flip = side > 0;
-        friction();
-        if (--turn_timer == 0) {
-            chopper_heading = next_heading;
-            is_turning = false;
-        }
-    } else if (chopper_heading == FACING_FRONT) {
-        if (stick) {
-            frame = F_BANK;
-            flip = stick > 0;
-            accel(stick, ONE_PIXEL + 8);
-        } else {
-            frame = F_FRONT;
-            flip = false;
-            friction();
-        }
+    int8_t d = (int8_t)chopper_heading;
+    flip = d > 0;
+    if (stick == d) {
+        frame = F_NOSE_DOWN;
+        accel(stick, MAX_SPEED);
+    } else if (stick == -d) {
+        frame = F_NOSE_UP;
+        accel(stick, MAX_SPEED / 2);
     } else {
-        int8_t d = (int8_t)chopper_heading;
-        flip = d > 0;
-        if (stick == d) {
-            frame = F_NOSE_DOWN;
-            accel(stick, MAX_SPEED);
-        } else if (stick == -d) {
-            frame = F_NOSE_UP;
-            accel(stick, MAX_SPEED / 2);
-        } else {
-            frame = F_SIDE;
-            friction();
-        }
+        frame = F_SIDE;
+        friction();
     }
+    if (turned != turn_to)
+        frame = abs(turned) < TURN_FRONT ? F_FRONT : F_QUARTER;
 
     /* Altitude. */
     if (in_held & IN_UP)
@@ -264,8 +285,13 @@ void player_update(void)
         chopper_vel_x = 0;
     }
 
-    if ((in_held & IN_FIRE) && fire_cooldown == 0 && !chopper_is_landed && !is_turning)
-        fire();
+    if (!chopper_is_landed) {
+        if ((in_held & IN_FIRE) && fire_cooldown == 0)
+            fire();
+        if (in_pressed & IN_BOMB)
+            drop_bomb();
+    }
+    reload();
 
     /* The camera keeps the chopper inside its dead zone. */
     int32_t sx = chopper_world_x - camera_x;

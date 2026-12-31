@@ -15,7 +15,7 @@ A fast-paced tactical helicopter rescue game for the **Picocomputer 6502**, sequ
 
 Built from the ground up on the modern RP6502 SDK, using all three VGA planes:
 * **Three-depth parallax**: a night sky with a shimmering, palette-cycled **aurora** and a snowy mountain range (plane 0, 8x8 tiles, quarter speed), rolling hills, pine forests, lit cabins and blinking radio masts (plane 1, half speed), and the 4,608-pixel battlefield itself (plane 2, 16x16 tiles).
-* **Mode 5 sprites** drawn with lighting and outlines: a 40x20 rescue chopper that pitches nose-down to accelerate and turns to face the screen to bomb, winter-camo tanks, interceptor jets, tethered mine balloons, running and waving hostages, a rippling maple-leaf flag, fireball explosions and falling snow. Right-facing frames are hardware flips.
+* **Mode 5 sprites** drawn with lighting and outlines: a 40x20 rescue chopper that pitches nose-down to accelerate and swings round through a front view to turn, winter-camo tanks, interceptor jets, tethered mine balloons, running and waving hostages, a rippling maple-leaf flag, fireball explosions and falling snow. Right-facing frames are hardware flips.
 * **Blizzards**: now and then a storm blows in. The mountains and hills fade into a whiteout (the palettes blend toward a haze), driven snow streams across the screen, and gusting wind pushes the chopper about. They are milder in the first sectors.
 * **Title logo** in 1-bit sprites, drawn three times (shadow, rim, face) for a bevel.
 * **Status bar and message panels** in Mode 1 text with a font of their own. Every scanline of a letter has its own palette, which shades the letters and draws the panels' thin edges. The bar has the score, the saved and the lost, the choppers in reserve, a seat for each of 16 passengers, and a map of the whole sector drawn with sprites.
@@ -41,8 +41,10 @@ As pilot of the experimental **SuperChopper**, your mission is to:
 | Action | Keyboard | Gamepad |
 | :--- | :--- | :--- |
 | **Fly** | Arrow keys / `W` `A` `S` `D` | D-pad / left stick |
-| **Fire cannon / drop bomb** | `Z`, `J` or `Space` | **A** / **R1** |
-| **Turn (left / front / right)** | `X`, `K` or `C` | **X** |
+| **Fire the cannon** | `Z`, `J` or `Space` | **A** / **RT** |
+| **Drop a bomb** | `C` or `L` | **B** / **LT** |
+| **Turn to the other side** | `X` or `K` | **X** |
+| **Turn left, turn right** | `Q`, `E` | **LB**, **RB** |
 | **Pause** | `Enter` / `P` / `Esc` | **Start** |
 | **Menus: choose, back** | `Enter`, `Esc` | **A**, **B** |
 
@@ -50,7 +52,8 @@ The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or
 
 ### How to play
 * **Pick a sector** on the title screen with left and right; the title flies over it. Press fire to start there.
-* **Open the prisons.** Each of the four compounds has a blast door marked with a red target. Shoot it, or turn to face the screen and drop a bomb on it. Bombs fall straight down, one at a time.
+* **Open the prisons.** Each of the four compounds has a blast door marked with a red target. Shoot it, or drop a bomb on it. Bombs fall straight down, one at a time.
+* **Mind the load.** A chopper carries 60 rounds and 8 bombs, shown beside the seats, in orange when they run low. Landing on the helipad at home makes them up again, in about a second; nothing else does.
 * **The cannon aims with the nose.** Speeding up tips the nose down and the tracers go down with it, which is how you hit doors and tanks; braking tips it up.
 * **Pick them up.** Freed hostages spread out in front of their prison. Come in low and they run for the chopper; land and they climb aboard, 16 at most. Don't come down on top of them.
 * **Bring them home.** Land on the helipad by the medical station at the east end. They get off one at a time and run inside. Each one saved is 250 points.
@@ -73,7 +76,7 @@ The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or
 * **Sector clear** when every hostage is home or lost, with a 200-point bonus for each one saved. An extra chopper every 20,000 points. Landing on people kills them, a crash kills everyone aboard, and a sector can be cleared with nobody saved: the score shows it. The high score on the title says how many people were saved in that game.
 
 ### Status bar
-From the left: the score; the saved, of 64, by a house; the lost, by a cross; and the choppers in reserve, not counting the one you fly: at 0, in orange, this is your last. Under them is a seat for each of the 16 passengers.
+From the left: the score; the saved, of 64, by a house; the lost, by a cross; and the choppers in reserve, not counting the one you fly: at 0, in orange, this is your last. Under them is a seat for each of the 16 passengers, then the rounds and the bombs left.
 
 The map at the right is the whole sector: prisons in red while still shut, orange while hostages are still inside, grey once empty; hostages on foot; the border flag and the home base; the enemies near you in red; and your chopper, at its place and height.
 
