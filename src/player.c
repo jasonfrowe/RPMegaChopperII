@@ -243,7 +243,11 @@ void player_update(void)
         accel(stick, MAX_SPEED);
     } else if (stick == -d) {
         frame = F_NOSE_UP;
-        accel(stick, MAX_SPEED / 2);
+        /* Backward it is half as fast. Turned round at speed, it slows to that. */
+        if (chopper_vel_x * stick > MAX_SPEED / 2)
+            friction();
+        else
+            accel(stick, MAX_SPEED / 2);
     } else {
         frame = F_SIDE;
         friction();

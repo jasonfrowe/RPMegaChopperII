@@ -55,7 +55,8 @@ The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or
 * **Open the prisons.** Each of the four compounds has a blast door marked with a red target. Shoot it, or drop a bomb on it. Bombs fall straight down, one at a time.
 * **Mind the load.** A chopper carries 60 rounds and 8 bombs, shown beside the seats, in orange when they run low. Landing on the helipad at home makes them up again, in about a second; nothing else does.
 * **The cannon aims with the nose.** Speeding up tips the nose down and the tracers go down with it, which is how you hit doors and tanks; braking tips it up.
-* **Pick them up.** Freed hostages spread out in front of their prison. Come in low and they run for the chopper; land and they climb aboard, 16 at most. Don't come down on top of them.
+* **Fly forward for speed.** Backward you are half as fast, and turning round at full speed slows you to that.
+* **Pick them up.** Four hostages come out of an open prison and wait in front of it. Come in low and they run for the chopper; land and they climb aboard, 16 at most, and the rest come out to follow them, one every half second. They stay inside, safe, until you land. Don't come down on top of them.
 * **Bring them home.** Land on the helipad by the medical station at the east end. They get off one at a time and run inside. Each one saved is 250 points.
 * **Watch out.** The enemy follows the original game's rules (written up in [`docs/ORIGINAL_GAMEPLAY.md`](docs/ORIGINAL_GAMEPLAY.md)):
   * **Tanks** come for a prison about 8 seconds after you open it (sooner at later ones), two to a prison, and keep coming: a destroyed tank goes back to its prison's garage. If you are on the ground, a warning tells you which side one is coming from. The gun turns to where it is going to fire. Your cannon can't hurt them. **Only a bomb dropped from high enough** (more than 60 px up) reaches them; dropped lower it bursts on the ground short of them. Their shells arc up and fall back, so they can't reach you up high, but a shell coming down can hit a hostage.
@@ -72,13 +73,19 @@ The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or
   * **Thin ice**: west of the border flag the ice holds a landed chopper for only a few seconds. It cracks, cracks more, then breaks, and takes the chopper and every hostage on that stretch. Load up in short hops: lift off when it cracks, land just past the cracks, and the crowd runs after you. Cracks heal slowly. A hole freezes over after 8 seconds; until then don't land in it.
   * **Hovercraft** in place of tanks: a little faster than jeeps, with a machine gun that only reaches low: from about 60 px up you are safe from it. They head you off if you race by, and slide: turn back and they overshoot. Hover and they stop under you. The cannon or any bomb kills one.
   * A **gunship** once two prisons are open, if you stay up high: it takes up a place to one side, matches your height and fires bursts straight ahead. Keep changing height, get behind its aim and hit it three times, or stay low until it gives up.
-* After the last sector the game goes round again, harder: sooner tanks, jeeps and hovercraft, earlier jets, worms and gunships, thinner ice, stronger storms.
+* **Sector 4, the railway**: a mountain pass at night, with one track through it from tunnel to tunnel. Three prisons stand beside it, with 8, 16 and 24 hostages. The fourth, with 16, is a car of the armoured train.
+  * **Stop the train** with a bomb on the track in its way, or on its engine. It stands for 20 seconds while the crew mends that. Only then can you blow open the door of its prison car, and the hostages get off there, wherever that is. It whistles 3 seconds before it leaves, with whoever is still inside. On the map its prison car is gone while it is in a tunnel.
+  * **Keep off the track.** The train runs over a chopper on the ground or very low, and hostages waiting in its way. On the ground you are warned when it is coming.
+  * Its **gun** reaches 80 px up. A bomb puts it out for 10 seconds; it blinks, with a warning, for the last 3, and can be bombed again.
+  * **Missile sites** on the prison roofs, manned from the start, fire at anything in the air that lingers near. Shoot or bomb one before you land: it is rebuilt in 10 seconds. Landing breaks its lock, and close above it you are too near to be fired at.
+  * **Searchlights** sweep the sky between the prisons. Half a second in the light and flak bursts nearer and nearer: get out of it fast, or fly below 80 px. Nothing puts them out.
+* After the last sector the game goes round again, harder: sooner tanks, jeeps and hovercraft, earlier jets, worms and gunships, thinner ice, a faster train that stands for less time, stronger storms.
 * **Sector clear** when every hostage is home or lost, with a 200-point bonus for each one saved. An extra chopper every 20,000 points. Landing on people kills them, a crash kills everyone aboard, and a sector can be cleared with nobody saved: the score shows it. The high score on the title says how many people were saved in that game.
 
 ### Status bar
 From the left: the score; the saved, of 64, by a house; the lost, by a cross; and the choppers in reserve, not counting the one you fly: at 0, in orange, this is your last. Under them is a seat for each of the 16 passengers, then the rounds and the bombs left.
 
-The map at the right is the whole sector: prisons in red while still shut, orange while hostages are still inside, grey once empty; hostages on foot; the border flag and the home base; the enemies near you in red; and your chopper, at its place and height.
+The map at the right is the whole sector: prisons in red while still shut, orange while hostages are still inside, grey once empty; hostages on foot; the border flag and the home base; the enemies near you, and the train, in red; and your chopper, at its place and height.
 
 ---
 

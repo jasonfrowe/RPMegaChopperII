@@ -18,8 +18,12 @@ void bomb_spawn(int16_t x, int16_t y, bool deep);
 /* Enemy fire: tank flak arcs under gravity and can come down on
  * hostages; a jet's shot flies straight; a jet's bomb falls; a jeep's
  * machine-gun rounds fly straight and not far; a turret's rocket homes
- * on the chopper for a moment, then flies straight. */
-enum { EB_FLAK, EB_SHOT, EB_BOMB, EB_MG, EB_ROCKET };
+ * on the chopper for a moment, then flies straight; a burst (level 4's flak)
+ * flies straight and goes off after a set time. */
+enum { EB_FLAK, EB_SHOT, EB_BOMB, EB_MG, EB_ROCKET, EB_BURST };
+#define BURST_X 14 /* px from a burst's middle that the chopper's is lost */
+#define BURST_Y 12
+void burst_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy, uint8_t frames);
 extern uint8_t mg_life;   /* frames a machine-gun round flies, 4 px each: set with the level's vehicles */
 #define ROCKET_HOME 60    /* frames a rocket steers */
 #define ROCKET_TURN 2     /* subpixels per frame it can change speed each frame, steering */

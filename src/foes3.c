@@ -387,6 +387,8 @@ ENTRY void foes3_init(vehicle_t *v)
     };
     *v = hover;
     mg_life = HOVER_ROUND_LIFE;
+    mg_reload = MG_RELOAD;
+    mg_chance = TANK_FIRE_CHANCE;
     gs.state = GSHIP_OFF;
     gs.again = 0;
     loiter_high = 0;

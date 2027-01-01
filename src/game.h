@@ -33,14 +33,17 @@
 #define HOME_PAD_MIN_X (HOME_PAD_X0 - 8)
 #define HOME_PAD_MAX_X (HOME_PAD_X1 - CHOPPER_W + 8)
 
-/* The left column of each prison, west to east: this level's. */
+/* The left column of each prison, west to east: this level's. 0: it is a
+ * car of a train, which keeps its door_x up to date and opens it (foes4.c). */
 extern uint8_t compound_cols[NUM_COMPOUNDS];
+#define ON_RAILS(i) (!compound_cols[i])
 /* A compound's door, in world pixels. */
-#define DOOR_X(i) ((int16_t)(compound_cols[i] + DOOR_COL) * 16)
+extern int16_t door_x[NUM_COMPOUNDS];
+#define DOOR_X(i) (door_x[i])
 #define DOOR_TOP (GROUND_LINE - DOOR_H * 16)
 /* Its concrete block, which stops shots. */
-#define BUNKER_X0(i) ((int16_t)(compound_cols[i] + 2) * 16)
-#define BUNKER_X1(i) ((int16_t)(compound_cols[i] + 9) * 16)
+#define BUNKER_X0(i) (door_x[i] - (DOOR_COL - 2) * 16)
+#define BUNKER_X1(i) (door_x[i] + (9 - DOOR_COL) * 16)
 #define BUNKER_TOP (GROUND_LINE - 58)
 
 /* Tank shells fall back under this gravity (subpixels per frame, each

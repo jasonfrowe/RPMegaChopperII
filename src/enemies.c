@@ -22,8 +22,10 @@
             foes1_##call;                      \
         else if (level_theme == THEME_BOREAL)  \
             foes2_##call;                      \
-        else                                   \
+        else if (level_theme == THEME_STRAIT)  \
             foes3_##call;                      \
+        else                                   \
+            foes4_##call;                      \
     } while (0)
 
 #define FOES_RETURN(call)                      \
@@ -32,7 +34,9 @@
             return foes1_##call;               \
         if (level_theme == THEME_BOREAL)       \
             return foes2_##call;               \
-        return foes3_##call;                   \
+        if (level_theme == THEME_STRAIT)       \
+            return foes3_##call;               \
+        return foes4_##call;                   \
     } while (0)
 
 vehicle_t veh;
@@ -79,7 +83,7 @@ int16_t pivot_x(const tank_t *t)
 }
 
 /* Turn the gun a step toward where it should point. */
-static void lay_gun(tank_t *t)
+void lay_gun(tank_t *t)
 {
     if (t->gun != t->want && frame_count % GUN_LAY == 0)
         t->gun += t->gun < t->want ? 1 : -1;
@@ -244,7 +248,10 @@ static void wake_and_sleep(int16_t ccx)
 #define MG_BURST 3            /* rounds a burst */
 #define MG_BURST_GAP 5        /* frames between them */
 #define MG_SPEED 64           /* subpixels per frame */
-#define MG_RELOAD_MIN 50
+uint8_t mg_reload, mg_chance;
+
+const int8_t launch_vx[2] = {33, 17}, launch_vy[2] = {-23, -36};
+const int8_t mouth_dx[2] = {14, 7}, mouth_dy[2] = {-9, -14};
 #define MG_RELOAD_SPREAD 40
 
 /* From the pivot to the mouth, px, by step. */
@@ -295,7 +302,7 @@ void mg_fire(tank_t *t, bool view, bool chasing, int16_t to_chopper, int16_t ccx
         if (--t->burst)
             t->cooldown = MG_BURST_GAP;
         else
-            t->cooldown = MG_RELOAD_MIN + rng_range8(0, MG_RELOAD_SPREAD);
+            t->cooldown = mg_reload + rng_range8(0, MG_RELOAD_SPREAD);
         return;
     }
     if (t->cooldown) {
@@ -304,7 +311,7 @@ void mg_fire(tank_t *t, bool view, bool chasing, int16_t to_chopper, int16_t ccx
     }
     int16_t dy = veh.y - (FROM_SUB(chopper_y) + CHOPPER_H / 2);
     if (chasing && view && t->gun == t->want && abs(to_chopper) < veh.range && dy < veh.reach &&
-        rng_range8(0, 99) < TANK_FIRE_CHANCE) {
+        rng_range8(0, 99) < mg_chance) {
         t->burst = MG_BURST;
         t->cooldown = 1;
     }
@@ -315,7 +322,7 @@ void mg_fire(tank_t *t, bool view, bool chasing, int16_t to_chopper, int16_t ccx
 static void update_tanks(int16_t ccx, bool safe)
 {
     /* Nothing to do until a prison has been opened. */
-    if (!compounds_breached())
+    if (!veh.w || !compounds_breached())
         return;
     roll_out(ccx, safe);
     wake_and_sleep(ccx);
@@ -478,7 +485,9 @@ bool enemies_check_hit(int16_t x, int16_t y)
 bool enemies_seen(uint8_t i, int16_t *x, int16_t *height)
 {
     *height = 0;
-    if (i < TANKS_ACTIVE) {
+    if (!veh.w && i)
+        return false;
+    if (veh.w && i < TANKS_ACTIVE) {
         *x = FROM_SUB(tanks[i].x) + veh.w / 2;
         return tanks[i].active;
     }

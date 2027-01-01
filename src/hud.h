@@ -18,6 +18,8 @@
 #define C_AURORA 14
 
 void hud_init(void);
+/* Turn its layers on, once what they show is in XRAM. */
+void hud_show(void);
 /* The status bar's text, two rows. */
 void hud_clear(void);
 void hud_text(uint8_t col, uint8_t row, const char *str, uint8_t fg);

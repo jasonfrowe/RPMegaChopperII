@@ -13,6 +13,10 @@ Built-in scripts (pass the name instead of a file):
   ambush   sit under fire, without invulnerability
   gameover lose every chopper
   load     run out of rounds and bombs, and reload at home
+  train    level 4 (--stage 4): stop the train, empty it, be run over
+  lights   level 4: a searchlight and its flak
+  traingun level 4: wait by the train while its gun is repaired
+  runover  level 4: hostages left on the track; a missile site; flying backward
   ice      level 3 (--stage 3): the ice breaks; the gunship comes
   soak     fly about holding fire through a full storm, invulnerable,
            printing dropped frames
@@ -51,7 +55,7 @@ def _assets():
     text = (ROOT / "src" / "gen" / "assets.h").read_text()
     defs = {k: int(v) for k, v in re.findall(r"#define (\w+) (-?\d+)\b", text)}
     rows = re.search(r"level_cols\[LEVEL_BANKS\]\[NUM_COMPOUNDS\] = \{(.*)\};", text).group(1)
-    doors = [[(int(c) + defs["DOOR_COL"]) * 16 for c in row.split(",")]  # each door's left edge
+    doors = [[(int(c) + defs["DOOR_COL"]) * 16 for c in row.split(",") if int(c)]  # each door's left edge
              for row in re.findall(r"\{([^}]*)\}", rows)]
     home = (defs["HOME_PAD_X0"] + defs["HOME_PAD_X1"] - 40) // 2  # chopper x, on the pad
     return doors, home
@@ -59,13 +63,19 @@ def _assets():
 
 LEVEL_DOORS, HOME_X = _assets()  # a row a level, west to east; the chopper lands at HOME_X at home
 THIN_ICE = 2                     # the level (from 0) whose ice breaks under a landed chopper
-PRISONS = {THIN_ICE: (24, 20, 12, 8)}  # hostages in each, where they aren't 16 (level.c)
+TRAIN = 3                        # the level with a prison on a train, its fourth
+PRISONS = {THIN_ICE: (24, 20, 12, 8), TRAIN: (0, 24, 16, 8)}  # hostages in each, where they aren't 16 (level.c)
 
 
 # Put the chopper at world (x, y), hovering, with the camera on it.
 def place(x, y):
     return (f"poke {{debug_warp_y}} {le(y, 2)}\n"
             f"poke {{debug_warp_x}} {le(x, 2)}\n")
+
+
+# Level 4: send the train out of the west tunnel now. A crater at 780 stops it with its door at TRAIN_DOOR.
+TRAIN_OUT = "poke {debug_train} 1\n"
+TRAIN_DOOR = 648
 
 
 def tap(key):
@@ -160,6 +170,11 @@ def builtins(level):
                     for trip in range(2 if PRISONS.get(level, (16,) * 4)[3 - k] > 16 else 1))
                 for k, door in enumerate(reversed(DOORS))
             )
+            + ("" if level != TRAIN else
+               place(780, 100) + "press c\nrun 2\nrelease c\nrun 60\n" + place(720, 60) + TRAIN_OUT + "run 560\n"
+               + place(TRAIN_DOOR + 64, 172) + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\n"
+               + sit(TRAIN_DOOR - 20, 1500, False) + "shot \"{out}/c_train.png\"\ndump {test_stats} 10\n"
+               "press w\nrun 10\nrelease w\n" + place(HOME_X, 150) + "press s\nrun 40\nrelease s\nrun 800\n")
             + "run 400\nshot \"{out}/c_clear.png\"\ndump {test_stats} 10\n"
         ),
         # Level 3: sit on the ice until it breaks, with hostages round the
@@ -198,6 +213,60 @@ def builtins(level):
             "press s\nrun 30\nrelease s\n"
             + "".join(f"run 60\nshot \"{{out}}/a3_ground_{k}.png\"\n" for k in range(8))
             + "dump {test_stats} 10\n"
+        ),
+        # Level 4 (--stage 4): blow up the track in the train's way, open the
+        # prison car, load up, watch it leave; then be run over by it.
+        "train": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
+            + place(120, 60) + TRAIN_OUT + "run 25\nshot \"{out}/t1_tunnel.png\"\n"
+            + place(780, 100) + "press c\nrun 2\nrelease c\nrun 60\nshot \"{out}/t2_crater.png\"\n"
+            + place(700, 90) + "run 440\nshot \"{out}/t3_stopped.png\"\ndump {train_stopped} 1\n"
+            # Beside the gun car, low; then a bomb on the door.
+            + "".join(place(720, 130) + f"run 25\nshot \"{{out}}/t4_gun{k}.png\"\n" for k in range(2))
+            + place(TRAIN_DOOR - 20, 100) + "press c\nrun 2\nrelease c\nrun 50\nshot \"{out}/t5_open.png\"\ndump {test_stats} 10\n"
+            + place(TRAIN_DOOR - 20, 160) + "press s\nrun 30\nrelease s\nrun 300\nshot \"{out}/t6_loading.png\"\ndump {test_stats} 10\n"
+            "run 640\nshot \"{out}/t7_whistle.png\"\nrun 160\nshot \"{out}/t8_left.png\"\ndump {test_stats} 10\n"
+            "poke {chopper_invulnerable} 0\n"
+            + place(900, 160) + "press s\nrun 30\nrelease s\n" + TRAIN_OUT
+            + "run 330\nshot \"{out}/t9_warning.png\"\nrun 150\nshot \"{out}/t10.png\"\nrun 60\nshot \"{out}/t11.png\"\nrun 60\n"
+            "dump {test_stats} 10\ndump {lag_frames} 2\n"
+        ),
+        # Level 4: hover high by a searchlight until the flak comes; the cannon does it no harm.
+        "lights": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
+            + place(880, 60)
+            + "".join(f"press w\nrun 3\nrelease w\nrun 10\n" + (f"shot \"{{out}}/l{k:02}.png\"\n" if k % 3 == 2 else "") for k in range(36))
+            + "dump {lag_frames} 2\n" + place(950, 178) + "press z\nrun 24\nrelease z\nshot \"{out}/m_shot.png\"\nrun 30\n"
+            + place(880, 60) + "run 10\nshot \"{out}/m_still.png\"\ndump {test_stats} 10\ndump {lag_frames} 2\n"
+        ),
+        # Level 4: bomb the train's gun, land at the door and wait there while it
+        # is repaired. Dumps every half second from the bomb: when is the chopper lost?
+        "traingun": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
+            + place(780, 100) + "press c\nrun 2\nrelease c\nrun 60\n" + place(700, 60) + TRAIN_OUT + "run 560\n"
+            + place(TRAIN_DOOR - 20, 100) + "press c\nrun 2\nrelease c\nrun 50\n"
+            + place(TRAIN_DOOR + 32, 110) + "press c\nrun 2\nrelease c\nrun 28\n"
+            + place(TRAIN_DOOR - 20, 165) + "poke {chopper_invulnerable} 0\npress s\nrun 30\nrelease s\n"
+            + "".join(f"run 30\ndump {{test_stats}} 5\n" + (f"shot \"{{out}}/u{k}.png\"\n" if k in (11, 12, 13, 18) else "")
+                      for k in range(30))
+            + "dump {lag_frames} 2\n"
+        ),
+        # Level 4: open the train and stay in the air: four come out and no more.
+        # The train comes by again and runs them over. Then a missile site, and a
+        # turn at full speed: dumps chopper_vel_x as it slows.
+        "runover": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\n"
+            + place(780, 100) + "press c\nrun 2\nrelease c\nrun 60\n" + place(700, 60) + TRAIN_OUT + "run 560\n"
+            + place(TRAIN_DOOR - 20, 100) + "press c\nrun 2\nrelease c\nrun 50\n"
+            + "".join(place(TRAIN_DOOR - 20, 60) + "run 100\n" for _ in range(3))
+            + "shot \"{out}/r1_four.png\"\ndump {test_stats} 10\n" + TRAIN_OUT
+            + "".join(place(TRAIN_DOOR - 20, 60) + "run 100\n" for _ in range(5))
+            + "shot \"{out}/r2_hit.png\"\ndump {test_stats} 10\n"
+            + "run 100\n" + place(EAST_DOOR + 110, 70)
+            + "".join(f"run 12\nshot \"{{out}}/r3_site{k:02}.png\"\n" for k in range(14))
+            + place(EAST_DOOR + 90, 120) + "press z\nrun 30\nrelease z\nshot \"{out}/r4_wrecked.png\"\ndump {test_stats} 10\n"
+            + place(2600, 60) + "press a\nrun 60\ndump {chopper_vel_x} 2\npress e\nrun 2\nrelease e\n"
+            + "run 10\ndump {chopper_vel_x} 2\n" * 4 + "release a\ndump {lag_frames} 2\n"
         ),
         # The load: turn, fire and bomb until there is nothing left, reload at
         # home. Dumps rounds, bombs, and which way it is turned (-8 left, 8 right).

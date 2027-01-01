@@ -78,22 +78,29 @@ static hostage_t *free_slot(void)
         if (hostages[i].state == H_INACTIVE) {
             if (!slot)
                 slot = &hostages[i];
-        } else if (hostage_on_foot(&hostages[i])) {
+        } else if (hostages[i].state == H_OUT) {
             out++;
         }
     }
-    return out + cargo_count < MAX_ACTIVE_HOSTAGES ? slot : 0;
+    return out < MAX_WAITING ? slot : 0;
+}
+
+uint8_t hostages_out(int16_t door)
+{
+    uint8_t n = 0;
+    for (uint8_t i = 0; i < MAX_ACTIVE_HOSTAGES; i++)
+        n += hostages[i].state == H_OUT && hostages[i].door == door;
+    return n;
 }
 
 /* Where each one waits outside the prison, by the order it came out
- * (0-15): alternately either side of the door, SPACING apart, the first
+ * (0-3): alternately either side of the door, SPACING apart, the first
  * ones furthest out. Each newcomer stops short of those already standing,
- * so nobody has to get past anybody, and the doorway stays clear. (The
- * original had four spots, and its hostages bunched at the door.) */
-static int16_t wait_spot(uint8_t home, uint8_t n)
+ * so nobody has to get past anybody, and the doorway stays clear. */
+static int16_t wait_spot(int16_t door, uint8_t n)
 {
-    int16_t off = 20 + SPACING * (7 - (n >> 1));
-    return DOOR_X(home) + DOOR_W * 8 + ((n & 1) ? off : -off);
+    int16_t off = 20 + SPACING * (OUT_AT_ONCE / 2 - 1 - (n >> 1));
+    return door + ((n & 1) ? off : -off);
 }
 
 /* Is world x in the hole in the ice? Nobody walks there. */
@@ -125,9 +132,8 @@ bool hostages_spawn(uint8_t home, int16_t x)
         return false;
     h->state = H_OUT;
     h->world_x = TO_SUB(x - 8);
-    h->home = home;
-    /* From a big prison the 17th on take the first ones' places: by then they have gone. */
-    h->spot = (level->hostages[home] - compounds[home].hostages_remaining) & 15;
+    h->door = x;
+    h->spot = (level->hostages[home] - compounds[home].hostages_remaining) & (OUT_AT_ONCE - 1);
     set_out(h);
     return true;
 }
@@ -284,7 +290,7 @@ void hostages_update(void)
         }
 
         bool near = player_alive() &&
-                    (abs(hx - ccx) < SIGHT_RANGE || abs(DOOR_X(h->home) + DOOR_W * 8 - ccx) < SIGHT_RANGE);
+                    (abs(hx - ccx) < SIGHT_RANGE || abs(h->door - ccx) < SIGHT_RANGE);
 
         switch (h->state) {
         case H_OUT:
@@ -302,7 +308,7 @@ void hostages_update(void)
                         msg_flash("CARGO FULL! FLY THEM HOME", C_GOLD, 150);
                 }
             } else {
-                walk(h, wait_spot(h->home, h->spot));
+                walk(h, wait_spot(h->door, h->spot));
             }
             break;
 

@@ -4,6 +4,7 @@
 #include "enemies.h"
 #include "game.h"
 #include "hostages.h"
+#include "level.h"
 #include "player.h"
 #include "projectiles.h"
 #include "sfx.h"
@@ -81,15 +82,26 @@ void bomb_spawn(int16_t x, int16_t y, bool deep)
     spawn(bombs_out, 1, x, y, deep ? BOMB_DEEP_Y : BOMB_SHALLOW_Y, BOMB_SPEED);
 }
 
-void ebullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy, uint8_t kind)
+static void ebullet_aged(int16_t x, int16_t y, int16_t vx, int16_t vy, uint8_t kind, uint8_t age)
 {
     for (uint8_t i = 0; i < SPR_EBULLET_COUNT; i++) {
         if (!ebullets[i].active) {
             spawn(&ebullets[i], 1, x, y, vx, vy);
             ebullets[i].kind = kind;
+            ebullets[i].age = age;
             return;
         }
     }
+}
+
+void ebullet_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy, uint8_t kind)
+{
+    ebullet_aged(x, y, vx, vy, kind, 0);
+}
+
+void burst_spawn(int16_t x, int16_t y, int16_t vx, int16_t vy, uint8_t frames)
+{
+    ebullet_aged(x, y, vx, vy, EB_BURST, 255 - frames); /* it goes off at 255 */
 }
 
 uint8_t ebullets_of(uint8_t kind)
@@ -216,6 +228,14 @@ void projectiles_update(void)
         } else if (b->kind == EB_MG && b->age > mg_life) {
             b->active = false;
             continue;
+        } else if (b->kind == EB_BURST && b->age == 255) {
+            int16_t x = FROM_SUB(b->x) + 4, y = FROM_SUB(b->y) + 2;
+            b->active = false;
+            explosion_spawn(x, y, false);
+            if (player_alive() && abs(x - chopper_cx()) < BURST_X &&
+                abs(y - (FROM_SUB(chopper_y) + CHOPPER_H / 2)) < BURST_Y)
+                player_kill();
+            continue;
         } else if (b->kind == EB_ROCKET) {
             /* x, y are its middle. It steers for the chopper's middle for
              * a moment, then flies on as it is pointing, and burns out. */
@@ -314,7 +334,7 @@ void projectiles_render(void)
             int16_t ax = abs(b->vx), ay = abs(b->vy);
             uint8_t f = ay * 5 < ax ? 0 : (ay * 3 < ax * 2 ? 1 : (ay * 2 < ax * 3 ? 2 : (ay < ax * 5 ? 3 : 4)));
             uint8_t opt = OPT4 | (b->vx > 0 ? MODE5_HFLIP : 0) | (b->vy > 0 ? MODE5_VFLIP : 0);
-            spr_place(SPR_EBULLET_START + i, XRAM_IMG_ROCKET + f * ROCKET_FRAME_BYTES, PAL_TURRET,
+            spr_place(SPR_EBULLET_START + i, (level_theme == THEME_RAIL ? XRAM_IMG_RAILROCKET : XRAM_IMG_ROCKET) + f * ROCKET_FRAME_BYTES, PAL_TURRET,
                       WH(ROCKET_W, ROCKET_H), opt, FROM_SUB(b->x) - ROCKET_W / 2 - cam,
                       FROM_SUB(b->y) - ROCKET_H / 2);
         } else if (b->active && b->kind == EB_BOMB)

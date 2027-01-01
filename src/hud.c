@@ -104,7 +104,10 @@ void hud_init(void)
         c = text_config(0, MSG_Y, MSG_COLS, MSG_ROWS, XRAM_MSG, XRAM_TEXT_PAGE(l, pal));
         xram0_write(XRAM_TEXT_PAGE(l, msg), &c, sizeof(c));
     }
+}
 
+void hud_show(void)
+{
     xreg_vga_mode1(MODE1_4BPP | MODE1_8X8, XRAM_BAR_CONFIG, 0, 0, HUD_H);
     xreg_vga_mode1(MODE1_4BPP | MODE1_8X8, XRAM_MAP_CONFIG, 1, MAP_Y, HUD_H - 2);
     xreg_vga_mode1(MODE1_4BPP | MODE1_8X8, XRAM_SHADOW_CONFIG, 1, MSG_Y + 1, MSG_Y + 1 + MSG_ROWS * 8);
@@ -251,10 +254,15 @@ void hud_map(bool on)
 
 void hud_map_update(void)
 {
-    for (uint8_t i = 0; i < NUM_COMPOUNDS; i++)
+    for (uint8_t i = 0; i < NUM_COMPOUNDS; i++) {
+        if (ON_RAILS(i) && train_hidden) {
+            blip[BLIP_SPR_PRISON + i].y_pos_px = SPR_HIDDEN_Y;
+            continue;
+        }
         blip_place(BLIP_SPR_PRISON + i, BLIP_PRISON,
                    !compounds[i].breached ? BLIP_PAL_SHUT : (compounds[i].hostages_remaining ? BLIP_PAL_OPEN : BLIP_PAL_EMPTY),
                    DOOR_X(i) + DOOR_W * 8, MAP_GROUND, false);
+    }
 
     for (uint8_t i = 0; i < MAX_ACTIVE_HOSTAGES; i++) {
         if (hostage_on_foot(&hostages[i]))

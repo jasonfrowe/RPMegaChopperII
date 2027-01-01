@@ -307,14 +307,40 @@ GUNSHIP = [
     (255, 90, 60),                                                  # 15 nav light
 ]
 
+# --- Level 4: the Railway, at night (rough) -----------------------------------
+def tint(pal, r, g, b):
+    return [pal[0]] + [(min(255, int(c[0] * r)), min(255, int(c[1] * g)), min(255, int(c[2] * b))) for c in pal[1:]]
+
+
+R_FAR = tint(FAR, 0.75, 0.7, 0.95)
+R_AURORA_WAVE = [(22, 24, 52), (26, 28, 58), (30, 32, 64), (36, 38, 72), (42, 44, 80),
+                 (46, 48, 86), (42, 44, 80), (36, 38, 72), (30, 32, 64), (26, 28, 58)]
+R_FAR[8:13] = [R_AURORA_WAVE[k] for k in (0, 2, 4, 6, 8)]
+R_FAR[7] = (250, 244, 214)
+R_MID = tint(MID, 0.7, 0.72, 0.9)
+R_FG = list(FG)
+TRAIN = [
+    (0, 0, 0), OUT,
+    (30, 34, 44), (52, 60, 72), (82, 92, 104), (128, 138, 148),   # 2-5 armour
+    (226, 234, 244),                                              # 6 snow, bright metal
+    (90, 20, 20), (178, 40, 36),                                  # 7-8 red
+    (18, 18, 24), (72, 74, 84),                                   # 9-10 wheels, openings
+    (230, 180, 50), (255, 214, 120), (255, 250, 210),             # 11 hazard, 12 window, 13 lamp
+    (128, 138, 148), (18, 18, 24),                                # 14-15 the engine's rods: the game swaps them
+]
+
+# The tunnel's portal (1-3, as rail.py draws it on the ground) and the rockets (1, 12-15).
+PORTAL = [(0, 0, 0), FG[1], FG[9], FG[7]] + [(0, 0, 0)] * 8 + TURRET[12:]
+
 # Each level's own colors, over the shared ones. A level's bank carries
 # every palette, so its enemies can reuse level 1's slots.
 LEVELS = {
     1: {},
     2: {"FAR": B_FAR, "MID": B_MID, "FG": B_FG, "TANK": JEEP, "BALLOON": TURRET, "JET": WORM},
     3: {"FAR": S_FAR, "MID": S_MID, "FG": S_FG, "TANK": HOVER, "JET": GUNSHIP},
+    4: {"FAR": R_FAR, "MID": R_MID, "FG": R_FG, "TANK": TRAIN, "BALLOON": PORTAL},
 }
-AURORA_WAVES = {1: AURORA_WAVE, 2: B_AURORA_WAVE, 3: S_AURORA_WAVE}
+AURORA_WAVES = {1: AURORA_WAVE, 2: B_AURORA_WAVE, 3: S_AURORA_WAVE, 4: R_AURORA_WAVE}
 
 
 def level_pal(level, name):

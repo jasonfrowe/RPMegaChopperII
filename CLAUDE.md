@@ -15,10 +15,10 @@ purpose. HANDOFF.md has the current state, the balance review and the backlog. S
 ## Test
 - `python3 tools/playtest.py NAME [--stage N] [--phi2 4000] [--out DIR]`: `screens`, `flight`, `rescue`, `load`, `ambush`, `gameover`, `soak` take a few
   seconds, `campaign` 20. Run them at the same time. Look at the pictures; `lag_frames` must be 0 at full speed, on every level.
-  `ice --stage 3` breaks the ice and meets the gunship.
+  `ice --stage 3` breaks the ice and meets the gunship; `train --stage 4` stops the train, empties it and is run over by it; `runover --stage 4` leaves hostages on the track and wrecks a missile site; `lights`, `traingun`: its searchlights, its gun.
 - `python3 tools/flypast.py` (about 70 s): how often tanks, jeeps and hovercraft shoot down a chopper going by. With 12 passes, a difference of 4 is chance. Run it after touching their fire.
 - A script of your own: `{symbol}` is its address; `dump {test_stats} 10` is explained at the top of playtest.py. Hooks: `first_level`,
-  `chopper_invulnerable`, `debug_warp_y` then `debug_warp_x`, `debug_kill`, `debug_storm`.
+  `chopper_invulnerable`, `debug_warp_y` then `debug_warp_x`, `debug_kill`, `debug_storm`, `debug_train`.
 - **The high score is `chopper2.dat` in the current folder**, and the one here is the user's. Never run the emulator by hand from this folder: `playtest.py`
   uses a folder of its own.
 
@@ -26,7 +26,7 @@ purpose. HANDOFF.md has the current state, the balance review and the backlog. S
 - **XRAM is full** (a few bytes left at most; `xram.h` stops the build). Room was made by keeping the sound effects in RAM, and by the logo and the hostages sharing
   a place: `load_shared()` in main.c fills it for the title or for a game. The font's pages have 8 x 32 bytes spare.
 - RAM: each level's enemies are code in an overlay (`foes<N>.c`, `overlay.ld`), loaded by `level_enter()`: all share one place, as large as the largest. The build
-  prints what is free (5 KB). An overlay may use itself and resident code only, its entry points are `ENTRY`, its variables and bare strings stay resident:
+  prints what is free (1.2 KB). An overlay may use itself and resident code only, its entry points are `ENTRY`, its variables and bare strings stay resident:
   `foes.h`. `tools/ovlcheck.py` stops the build if one uses another.
 - Each level's enemies, tiles, maps and palettes are a bank, `ROM:level<N>.bin`, loaded by `level_enter()`. All levels share the world layout but for where the prisons stand and how many
   each holds (`compound_cols`, `level->hostages`; 64 in all), and `ENEMY_IMG_BYTES`, the size of the largest set of enemies.

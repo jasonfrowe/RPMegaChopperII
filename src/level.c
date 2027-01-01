@@ -22,10 +22,15 @@ static const level_t levels[LEVEL_BANKS][2] = {
         {"ROM:level3.bin", "ROM:Stage3.vgm", "THE STRAIT", {6 * 60, 5 * 60, 4 * 60, 4 * 60}, 2, 11, {24, 20, 12, 8}},
         {"ROM:level3.bin", "ROM:Stage3.vgm", "THE STRAIT", {5 * 60, 4 * 60, 3 * 60, 3 * 60}, 1, 16, {24, 20, 12, 8}},
     },
+    {   /* No vehicles; the fourth prison is the train. (Stage 1's music until it has its own.) */
+        {"ROM:level4.bin", "ROM:Stage1.vgm", "THE RAILWAY", {0, 0, 0, 0}, 2, 10, {24, 16, 8, 16}},
+        {"ROM:level4.bin", "ROM:Stage1.vgm", "THE RAILWAY", {0, 0, 0, 0}, 1, 16, {24, 16, 8, 16}},
+    },
 };
 
 uint8_t level_theme;
 uint8_t compound_cols[NUM_COMPOUNDS];
+int16_t door_x[NUM_COMPOUNDS];
 uint8_t level_lap;
 const level_t *level = &levels[0][0];
 
@@ -85,9 +90,12 @@ void level_enter(uint8_t sector)
     level_theme = n % LEVEL_BANKS;
     level_lap = n / LEVEL_BANKS;
     level = &levels[level_theme][level_lap ? 1 : 0];
-    for (uint8_t i = 0; i < NUM_COMPOUNDS; i++)
+    for (uint8_t i = 0; i < NUM_COMPOUNDS; i++) {
         compound_cols[i] = level_cols[level_theme][i];
+        door_x[i] = (int16_t)(compound_cols[i] + DOOR_COL) * 16;
+    }
     if (loaded != level_theme)
         load_bank(level_theme);
+    spr_beam(level_theme == THEME_RAIL);
     bg_reset_doors();
 }

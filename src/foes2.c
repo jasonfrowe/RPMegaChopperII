@@ -107,12 +107,6 @@ static void turrets_init(void)
     light_on = true; /* as the bank's palette has it */
 }
 
-/* Each aim (35 and 65 degrees): launch speeds, and where the tubes' mouths
- * are from the launcher's pivot, at (TURRET_W / 2 + 1, 13) in the sprite. */
-static const int8_t launch_vx[2] = {33, 17};
-static const int8_t launch_vy[2] = {-23, -36};
-static const int8_t mouth_dx[2] = {14, 7};
-static const int8_t mouth_dy[2] = {-9, -14};
 
 /* Is turret i on screen? */
 static bool turret_in_view(uint8_t i)
@@ -338,6 +332,8 @@ ENTRY void foes2_init(vehicle_t *v)
     };
     *v = jeep;
     mg_life = JEEP_ROUND_LIFE;
+    mg_reload = MG_RELOAD;
+    mg_chance = TANK_FIRE_CHANCE;
     turrets_init();
     worm_init();
     loiter_ground = 0;

@@ -1,0 +1,107 @@
+{
+ "items": [
+  {
+   "png": "images/level4/loco.png",
+   "w": 48,
+   "h": 24,
+   "bpp": 4,
+   "size": 576
+  },
+  {
+   "png": "images/level4/guncar.png",
+   "w": 40,
+   "h": 24,
+   "bpp": 4,
+   "size": 480
+  },
+  {
+   "png": "images/level4/prisoncar.png",
+   "w": 32,
+   "h": 24,
+   "bpp": 4,
+   "size": 768
+  },
+  {
+   "png": "images/level4/traingun.png",
+   "w": 16,
+   "h": 16,
+   "bpp": 2,
+   "size": 512
+  },
+  {
+   "png": "images/level4/portal.png",
+   "w": 48,
+   "h": 24,
+   "bpp": 2,
+   "size": 288
+  },
+  {
+   "png": "images/level4/battery.png",
+   "w": 32,
+   "h": 24,
+   "bpp": 2,
+   "size": 384
+  },
+  {
+   "png": "images/level4/railrocket.png",
+   "w": 12,
+   "h": 12,
+   "bpp": 4,
+   "size": 360
+  },
+  {
+   "png": "images/level4/beam.png",
+   "w": 8,
+   "h": 528,
+   "bpp": 1,
+   "size": 528
+  },
+  {
+   "png": "images/level4/lamp.png",
+   "w": 12,
+   "h": 16,
+   "bpp": 2,
+   "size": 48
+  },
+  {
+   "pad": 0
+  },
+  {
+   "png": "images/level4/far_tiles.png",
+   "w": 8,
+   "h": 8,
+   "max": 6848,
+   "size": 6848
+  },
+  {
+   "png": "images/level4/mid_tiles.png",
+   "w": 8,
+   "h": 8,
+   "max": 7168,
+   "size": 7168
+  },
+  {
+   "png": "images/level4/fg_tiles.png",
+   "w": 16,
+   "h": 16,
+   "max": 24576,
+   "size": 24576
+  },
+  {
+   "bin": "images/level4/far_map.bin",
+   "size": 1600
+  },
+  {
+   "bin": "images/level4/mid_map.bin",
+   "size": 1536
+  },
+  {
+   "bin": "images/level4/fg_map.bin",
+   "size": 2592
+  },
+  {
+   "bin": "images/level4/palettes.bin",
+   "size": 448
+  }
+ ]
+}

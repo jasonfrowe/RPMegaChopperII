@@ -31,13 +31,14 @@
 #define AURORA_WAVE_N 10
 
 /* The levels, each a bank in ROM: ROM:level<N>.bin. */
-#define LEVEL_BANKS 3
+#define LEVEL_BANKS 4
 static const uint16_t aurora_waves[LEVEL_BANKS][AURORA_WAVE_N] = {
     {0x39E1, 0x52E2, 0x6423, 0x7DA6, 0x96EA, 0xC7F2, 0xA72B, 0x85E6, 0x6C64, 0x5322},
     {0x40A4, 0x7928, 0xA1EC, 0x8466, 0x96A8, 0xD7F5, 0xAF2C, 0x8D67, 0xA22B, 0x60E6},
     {0x69ED, 0x6A2F, 0x7273, 0x72F7, 0x6BBB, 0x74BE, 0x6BFC, 0x7337, 0x7273, 0x6A2F},
+    {0x30E2, 0x38E3, 0x4123, 0x4924, 0x5165, 0x51A5, 0x5165, 0x4924, 0x4123, 0x38E3},
 };
-static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C, 0x297C};
+static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C, 0x297C, 0x20F4};
 #define MID_BEACON_OFF 0x1068
 
 /* Sprite sheets: frame size, frame count, bytes per frame (4bpp). */
@@ -158,6 +159,52 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C, 0x297C};
 #define GUNSHIP_FRAMES 6
 #define GUNSHIP_FRAME_BYTES 400
 #define GUNSHIP_OFS 1152
+/* Level 4 */
+#define LOCO_W 48
+#define LOCO_H 24
+#define LOCO_FRAMES 1
+#define LOCO_FRAME_BYTES 576
+#define LOCO_OFS 0
+#define GUNCAR_W 40
+#define GUNCAR_H 24
+#define GUNCAR_FRAMES 1
+#define GUNCAR_FRAME_BYTES 480
+#define GUNCAR_OFS 576
+#define PRISONCAR_W 32
+#define PRISONCAR_H 24
+#define PRISONCAR_FRAMES 2
+#define PRISONCAR_FRAME_BYTES 384
+#define PRISONCAR_OFS 1056
+#define TRAINGUN_W 16
+#define TRAINGUN_H 16
+#define TRAINGUN_FRAMES 8
+#define TRAINGUN_FRAME_BYTES 64
+#define TRAINGUN_OFS 1824
+#define PORTAL_W 48
+#define PORTAL_H 24
+#define PORTAL_FRAMES 1
+#define PORTAL_FRAME_BYTES 288
+#define PORTAL_OFS 2336
+#define BATTERY_W 32
+#define BATTERY_H 24
+#define BATTERY_FRAMES 2
+#define BATTERY_FRAME_BYTES 192
+#define BATTERY_OFS 2624
+#define RAILROCKET_W 12
+#define RAILROCKET_H 12
+#define RAILROCKET_FRAMES 5
+#define RAILROCKET_FRAME_BYTES 72
+#define RAILROCKET_OFS 3008
+#define BEAM_W 8
+#define BEAM_H 528
+#define BEAM_FRAMES 1
+#define BEAM_FRAME_BYTES 528
+#define BEAM_OFS 3368
+#define LAMP_W 12
+#define LAMP_H 16
+#define LAMP_FRAMES 1
+#define LAMP_FRAME_BYTES 48
+#define LAMP_OFS 3896
 
 /* Tile layers: room for this many tiles, whatever a level uses. */
 #define FAR_TILE 8
@@ -183,7 +230,7 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C, 0x297C};
 #define WORLD_W_PX 4608
 #define GROUND_LINE 208 /* screen row of the ground's surface */
 #define NUM_COMPOUNDS 4
-static const uint8_t level_cols[LEVEL_BANKS][NUM_COMPOUNDS] = {{16, 72, 136, 192}, {16, 72, 136, 192}, {16, 64, 144, 200}};
+static const uint8_t level_cols[LEVEL_BANKS][NUM_COMPOUNDS] = {{16, 72, 136, 192}, {16, 72, 136, 192}, {16, 64, 144, 200}, {32, 112, 184, 0}}; /* 0: not a building but a car of the train */
 #define DOOR_COL 5
 #define DOOR_W 2
 #define DOOR_H 2
@@ -203,11 +250,13 @@ static const uint8_t door_intact[LEVEL_BANKS][DOOR_TILE_ROWS][DOOR_W] = {
     {{37, 38}, {67, 68}, {103, 104}},
     {{40, 41}, {70, 71}, {106, 107}},
     {{32, 33}, {56, 57}, {84, 85}},
+    {{40, 41}, {70, 71}, {105, 106}},
 };
 static const uint8_t door_breached[LEVEL_BANKS][DOOR_TILE_ROWS][DOOR_W] = {
     {{186, 187}, {188, 189}, {190, 191}},
     {{186, 187}, {188, 189}, {190, 191}},
     {{170, 171}, {172, 173}, {174, 175}},
+    {{184, 185}, {186, 187}, {188, 189}},
 };
 
 /* Thin ice: the tiles for two stages of cracks, one row, and for a
@@ -215,6 +264,9 @@ static const uint8_t door_breached[LEVEL_BANKS][DOOR_TILE_ROWS][DOOR_W] = {
 #define ICE_ROW 7
 #define ICE_COLS 4
 #define ICE_TILES {{176, 177, 178, 179}, {180, 181, 182, 183}, {184, 185, 186, 187}, {188, 189, 189, 190}}
+#define CRATER_TILES {190, 191} /* the track blown up: on ICE_ROW */
+#define TUNNEL_WEST_X 32 /* the 48 px of the tunnel that hide the train */
+#define TUNNEL_EAST_X 3616 /* the 48 px of the tunnel that hide the train */
 
 /* Text: glyph codes (gtools/chop/text.py). Letters are at their ASCII codes, capitals only. */
 #define G_PERSON 1

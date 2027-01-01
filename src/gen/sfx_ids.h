@@ -20,10 +20,11 @@ enum
     SFX_EXTEND,
     SFX_ICE_CRACK,
     SFX_ICE_BREAK,
+    SFX_WHISTLE,
     SFX_COUNT,
 };
 
-#define SFX_BLOB_SIZE 3322
+#define SFX_BLOB_SIZE 3524
 
 #ifdef SFX_OFFSETS
 static const uint16_t sfx_offsets[SFX_COUNT] = {
@@ -43,6 +44,7 @@ static const uint16_t sfx_offsets[SFX_COUNT] = {
     2659, /* EXTEND */
     2771, /* ICE_CRACK */
     2940, /* ICE_BREAK */
+    3322, /* WHISTLE */
 };
 #endif
 

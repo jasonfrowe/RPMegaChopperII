@@ -39,7 +39,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from chop import boreal, boreal_sprites, far, fg, guns, logo, mid, pal, sprites, strait, strait_sprites, text, tilemap  # noqa: E402
+from chop import boreal, boreal_sprites, far, fg, guns, logo, mid, pal, rail, rail_sprites, sprites, strait, strait_sprites, text, tilemap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "images"
@@ -62,6 +62,8 @@ LEVELS = [
      "enemies": boreal_sprites.SHEETS},
     {"n": 3, "far": strait.far_paint, "mid": strait.mid_paint, "fg": strait.fg_paint,
      "enemies": strait_sprites.SHEETS, "cols": strait.COLS},
+    {"n": 4, "far": rail.far_paint, "mid": rail.mid_paint, "fg": rail.fg_paint,
+     "enemies": rail_sprites.SHEETS, "cols": rail.COLS},
 ]
 SHARED = [s for s in sprites.SHEETS if s[0] not in LEVEL1_ENEMIES]
 
@@ -110,7 +112,7 @@ def preview(out: Path, level, layers, sheets):
 
 
 # Sheets with fewer than 4 bits per pixel. (A sheet's sixth field.)
-BPP = {s[0]: s[5] for s in sprites.SHEETS + boreal_sprites.SHEETS + strait_sprites.SHEETS if len(s) > 5}
+BPP = {s[0]: s[5] for s in sprites.SHEETS + boreal_sprites.SHEETS + strait_sprites.SHEETS + rail_sprites.SHEETS if len(s) > 5}
 
 
 def palette_of(level, name):
@@ -185,7 +187,8 @@ def header(shared, levels, enemy_bytes, maps):
     L.append(f"#define GROUND_LINE {fg.GROUND_LINE} /* screen row of the ground's surface */")
     L.append(f"#define NUM_COMPOUNDS {len(fg.COMPOUND_COLS)}")
     L.append("static const uint8_t level_cols[LEVEL_BANKS][NUM_COMPOUNDS] = {"
-             + ", ".join("{" + ", ".join(map(str, lv["cols"])) + "}" for lv in levels) + "};")
+             + ", ".join("{" + ", ".join(map(str, (list(lv["cols"]) + [0])[:len(fg.COMPOUND_COLS)])) + "}" for lv in levels)
+             + "}; /* 0: not a building but a car of the train */")
     L.append(f"#define DOOR_COL {fg.DOOR_COL}")
     L.append(f"#define DOOR_W {fg.DOOR_W}")
     L.append(f"#define DOOR_H {fg.DOOR_H}")
@@ -207,13 +210,16 @@ def header(shared, levels, enemy_bytes, maps):
         for lv in levels:
             L.append("    {" + ", ".join("{" + ", ".join(map(str, r)) + "}" for r in lv["door"][k]) + "},")
         L.append("};")
-    ice = next(lv["door"]["ice"] for lv in levels if "ice" in lv["door"])
+    ice = levels[2]["door"]["swaps"]
     L.append("")
     L.append("/* Thin ice: the tiles for two stages of cracks, one row, and for a")
     L.append(" * hole, two rows, from the row of the surface. */")
     L.append(f"#define ICE_ROW {fg.SURF // 16}")
     L.append(f"#define ICE_COLS {len(ice[0])}")
     L.append("#define ICE_TILES {" + ", ".join("{" + ", ".join(map(str, r)) + "}" for r in ice) + "}")
+    L.append(f"#define CRATER_TILES {{{', '.join(map(str, levels[3]['door']['swaps'][0]))}}} /* the track blown up: on ICE_ROW */")
+    for k in ("WEST_X", "EAST_X"):
+        L.append(f"#define TUNNEL_{k} {getattr(rail, k)} /* the 48 px of the tunnel that hide the train */")
     L += text.header()
     L += ["", "#endif /* ASSETS_H */", ""]
     return "\n".join(L)
@@ -251,7 +257,7 @@ def build_layers(lv):
         assert got == intact, "every compound must share the same door tiles"
     door = {"intact": intact, "breached": breached, "row0": row0}
     if ice:
-        door["ice"] = [[look(im[r:r + 16, c:c + 16]) for c in range(0, im.shape[1], 16)]
+        door["swaps"] = [[look(im[r:r + 16, c:c + 16]) for c in range(0, im.shape[1], 16)]
                        for im in ice[0].values() for r in range(0, im.shape[0], 16)]
     return ((ft, fmap), (mt, mmap), (gt, gmap)), door
 

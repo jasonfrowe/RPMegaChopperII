@@ -190,6 +190,10 @@ typedef struct
 #define SPR_SNOW_START (SPR_SMALLEXP_START + SPR_SMALLEXP_COUNT)
 #define SPR_SNOW_COUNT 22
 #define SPR_TOTAL_COUNT (SPR_SNOW_START + SPR_SNOW_COUNT)
+/* Level 4's searchlight has the last of the snow's, shown on plane 1, behind
+ * all the others: spr_beam(). */
+#define SPR_BEAM_COUNT 14
+#define SPR_BEAM_START (SPR_TOTAL_COUNT - SPR_BEAM_COUNT)
 
 /* Text (hud.c). The status bar is HUD_H lines: its two rows of text on
  * plane 2, the map's box and skyline on plane 1, the bar itself on plane 0.
@@ -324,6 +328,15 @@ _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page 
 #define XRAM_IMG_HOVER (XRAM_IMG_ENEMY + HOVER_OFS)
 #define XRAM_IMG_HOVERGUN (XRAM_IMG_ENEMY + HOVERGUN_OFS)
 #define XRAM_IMG_GUNSHIP (XRAM_IMG_ENEMY + GUNSHIP_OFS)
+#define XRAM_IMG_LOCO (XRAM_IMG_ENEMY + LOCO_OFS)
+#define XRAM_IMG_GUNCAR (XRAM_IMG_ENEMY + GUNCAR_OFS)
+#define XRAM_IMG_PRISONCAR (XRAM_IMG_ENEMY + PRISONCAR_OFS)
+#define XRAM_IMG_TRAINGUN (XRAM_IMG_ENEMY + TRAINGUN_OFS)
+#define XRAM_IMG_PORTAL (XRAM_IMG_ENEMY + PORTAL_OFS)
+#define XRAM_IMG_BEAM (XRAM_IMG_ENEMY + BEAM_OFS)
+#define XRAM_IMG_LAMP (XRAM_IMG_ENEMY + LAMP_OFS)
+#define XRAM_IMG_BATTERY (XRAM_IMG_ENEMY + BATTERY_OFS)
+#define XRAM_IMG_RAILROCKET (XRAM_IMG_ENEMY + RAILROCKET_OFS) /* level 2's rocket, in this level's bank */
 #define XRAM_IMG_BOMB offsetof(xram_layout_t, img_bomb)
 #define XRAM_IMG_BULLET offsetof(xram_layout_t, img_bullet)
 #define XRAM_IMG_EXPLOSION offsetof(xram_layout_t, img_explosion)

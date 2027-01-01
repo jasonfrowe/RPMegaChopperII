@@ -13,8 +13,8 @@ import struct
 import sys
 
 FOES = ("init", "aim", "fire", "update", "bomb", "bomb_falling", "hit", "seen", "render")
-ENTRIES = {f".ovl{n}": {f"foes{n}_{f}" for f in FOES} for n in (1, 2, 3)}
-EMPTY = {"foes1_bomb", "foes1_bomb_falling", "foes3_bomb"}  # do nothing, so the compiler drops them
+ENTRIES = {f".ovl{n}": {f"foes{n}_{f}" for f in FOES} for n in (1, 2, 3, 4)}
+EMPTY = {"foes1_bomb", "foes1_bomb_falling", "foes3_bomb", "foes4_aim", "foes4_fire"}  # do nothing, so the compiler drops them
 SHT_SYMTAB, SHT_RELA, SHF_ALLOC, STT_OBJECT, STT_FUNC = 2, 4, 2, 1, 2
 
 

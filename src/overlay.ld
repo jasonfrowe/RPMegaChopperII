@@ -29,6 +29,7 @@ SECTIONS {
         .ovl1 { *(.ovl1.*) }
         .ovl2 { *(.ovl2.*) }
         .ovl3 { *(.ovl3.*) }
+        .ovl4 { *(.ovl4.*) }
     }
     __ovl_end = .;
     __heap_start = .;

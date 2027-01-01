@@ -1,10 +1,25 @@
-# Handoff: 2026-12-31
+# Handoff: 2027-01-01
 
 ## State
 Controls and load, played and approved by the user: a button each for the cannon and the bombs, both working whichever way the chopper faces; one press
 turns it right round; 60 rounds and 8 bombs (`MAX_ROUNDS`, `MAX_BOMBS`), made up on the helipad. Why the load: holding fire while flying low killed everything.
 
-Three sectors, the tundra, the lakes and the strait, then round again, harder: the user wants more levels as we go, and no ending. SDK 0.47.
+**Branch `level4`, the Railway, played and approved by the user:** an armoured train (`foes4.c`) runs between two tunnels on one track and is the fourth prison, 16 of the 64. A
+bomb on the track or the engine stops it for 20 s; then its door can be blown open and the hostages get off there. Its engine runs over hostages on the track and a
+landed or very low chopper. Its gun car (110 px across, 80 up) is out for 10 s after a bomb; for the last 3 s it blinks, with a
+warning, and can be bombed again (`playtest.py traingun`). Each barracks has a missile site on the roof, manned from the start: it
+fires at anything in the air, but not within 48 px. A prison with column 0 in `compound_cols` is on rails: `door_x[]` moves.
+Six searchlights stand between the barracks; the one nearest the middle of the screen sweeps. Half a second in the light, above 80 px, and flak walks in on the
+chopper; speed or getting low is the way out: nothing harms the lamps, as the user wants. Flying the whole way along the top at full speed without dodging lost 11 of 16; 20 px lower, 0 of 16.
+The beam is 14 strips of sprite on plane 1, in place of 14 of the snow's (`spr_beam()`); the engine's wheels turn by swapping two colors.
+Art is `rail.py`, `rail_sprites.py`, and fills `ENEMY_IMG_BYTES` to the byte. **RAM is tight: about 1,200 bytes free.** This overlay is the largest, 2.2 KB over the next, so
+another level costs little, but resident code has no room: the title's code in an overlay of its own would make some.
+Still to do: final art, its own music (it plays Stage 1's).
+
+On the same branch, for every level, asked for by the user after playing: turned round at speed the chopper slows to the backward limit; four hostages wait outside a
+prison and the rest come out only for a landed chopper; passengers take no slot.
+
+Four sectors, the tundra, the lakes, the strait and the railway, then round again, harder: the user wants more levels as we go, and no ending. SDK 0.47.
 
 First round (the user tried it on the real machine and likes the new screen and hostages):
 - A new status bar and map, framed messages, 14-frame hostages, a new explosion, `playtest.py` repaired.
@@ -60,10 +75,10 @@ Still open, for the user to decide:
 3. **Points can be farmed.** Tanks (200) are back in 5 s, jeeps 150, worms 300, and every 20,000 points is a chopper; a perfect sector is 30,800. Proposal: less for each one from the same prison.
 
 ## Adding a level: what it takes
-- Art: modules like `strait.py` (three layers) and `strait_sprites.py`, palettes in `pal.py`, an entry in `LEVELS` in `gen_art.py`; the build finds `images/level4/`.
-- Limits: 214 far, 224 hill and 192 ground tiles; the enemies' pictures in 3,944 bytes (XRAM is full); an overlay of up to 5.9 KB costs nothing.
-- Code: `foes4.c` with every function in `FOES_DECLARE`, `.ovl4` in overlay.ld, a case in `FOES` and `FOES_RETURN` (enemies.c); a `THEME_` and rows in `levels[]`;
-  in CMakeLists.txt the source, the music track and `foreach(n 1 2 3)`; `ENTRIES` in ovlcheck.py.
+- Art: modules like `strait.py` (three layers) and `strait_sprites.py`, palettes in `pal.py`, an entry in `LEVELS` in `gen_art.py`; the build finds `images/level<N>/`.
+- Limits: 214 far, 224 hill and 192 ground tiles; the enemies' pictures in 3,944 bytes (XRAM is full); an overlay of up to 8.1 KB costs nothing.
+- Code: `foes<N>.c` with every function in `FOES_DECLARE`, `.ovl<N>` in overlay.ld, a case in `FOES` and `FOES_RETURN` (enemies.c); a `THEME_` and rows in `levels[]`;
+  in CMakeLists.txt the source, the music track and `foreach(n 1 2 3 4)`; `ENTRIES` in ovlcheck.py.
 
 ## Backlog
 - The high score is `chopper2.dat` in the current folder; the other games use `SAVE:`.

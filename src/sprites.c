@@ -21,8 +21,15 @@ void spr_init(void)
 {
     spr_hide_all();
     spr_commit();
-    /* Everything moving is on plane 2, over the ground, under the HUD. */
-    xreg_vga_mode5(MODE5_CUSTOM, XRAM_SPR, SPR_TOTAL_COUNT, 2, HUD_H, SCREEN_H);
+    spr_beam(false);
+}
+
+void spr_beam(bool on)
+{
+    /* Everything else moving is on plane 2, over the ground, under the HUD. */
+    xreg_vga_mode5(MODE5_CUSTOM, XRAM_SPR, on ? SPR_BEAM_START : SPR_TOTAL_COUNT, 2, HUD_H, SCREEN_H);
+    xreg_vga_mode5(MODE5_CUSTOM, XRAM_SPR + SPR_BEAM_START * sizeof(mode5_csprite_t), on ? SPR_BEAM_COUNT : 0, 1, HUD_H,
+                   GROUND_LINE);
 }
 
 void spr_commit(void)

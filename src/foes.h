@@ -1,5 +1,5 @@
 /* What enemies.c, which has what every level's enemies share, and each
- * level's own (foes1.c, foes2.c, foes3.c) use of each other. */
+ * level's own (foes1.c, foes2.c, foes3.c, foes4.c) use of each other. */
 
 #ifndef FOES_H
 #define FOES_H
@@ -31,6 +31,7 @@
 #define FIRST_SHOT_GROUND 120
 #define TANK_WARN 90          /* frames before one comes into view that a landed chopper is warned */
 #define GUN_LAY 2             /* frames the gun takes to turn by a step */
+#define MG_RELOAD 50          /* the jeeps' and the hovercraft's mg_reload */
 #define TANK_FIRE_CHANCE 2    /* percent a frame, once reloaded (as in the original) */
 
 /* Every prison's tanks, all the time. A tank is in its prison's garage,
@@ -87,7 +88,7 @@ typedef struct
 /* What a level's vehicles are like. foes<N>_init() fills it in. */
 typedef struct
 {
-    uint8_t w, h;           /* the sprite */
+    uint8_t w, h;           /* the sprite; w 0: this level has no vehicles, but its seen() is the first threat */
     int16_t y;              /* its top */
     int8_t speed, patrol;   /* subpixels per frame: chasing, and otherwise */
     uint8_t post;           /* px from its prison it waits, parked; 0: it patrols */
@@ -114,6 +115,11 @@ int16_t pivot_x(const tank_t *t);
 /* The machine gun, for a level whose vehicles have one: their aim() and fire(). */
 void mg_aim(tank_t *t, int16_t ccx);
 void mg_fire(tank_t *t, bool view, bool chasing, int16_t to_chopper, int16_t ccx);
+extern uint8_t mg_reload, mg_chance; /* least frames between bursts, and then percent a frame: set with the level's vehicles */
+void lay_gun(tank_t *t); /* turn its gun a step toward want */
+/* A missile launcher (levels 2 and 4), by aim, 35 and 65 degrees: launch speeds, and
+ * where the tubes' mouths are from its pivot, at (its width / 2 + 1, 13) in the sprite. */
+extern const int8_t launch_vx[2], launch_vy[2], mouth_dx[2], mouth_dy[2];
 /* A vehicle at world x (within `reach`) is wrecked. */
 bool vehicles_hit(int16_t x, uint8_t reach);
 
@@ -143,6 +149,7 @@ bool vehicles_hit(int16_t x, uint8_t reach);
 FOES_DECLARE(1);
 FOES_DECLARE(2);
 FOES_DECLARE(3);
+FOES_DECLARE(4);
 
 /* In the overlay's source: keeps a function a call away, where FOES() can find it. */
 #define ENTRY __attribute__((noinline))

@@ -272,7 +272,7 @@ static void start_level(uint8_t lvl)
     msg_text(10, 1, "SECTOR", C_GOLD);
     msg_num(17, 1, lvl, lvl < 10 ? 1 : 2, C_GOLD);
     msg_text(20, 1, level->name, C_WHITE);
-    msg_center(3, "SHOOT OR BOMB THE PRISON DOORS", C_AURORA);
+    msg_center(3, level_theme == THEME_RAIL ? "BOMB THE TRACK TO STOP THE TRAIN" : "SHOOT OR BOMB THE PRISON DOORS", C_AURORA);
     msg_timeout(180);
 
     music_play(level->music);
@@ -348,6 +348,13 @@ int main(void)
     snow_init();
 
     enter_title();
+
+    /* Only now do the layers go on: until the first level and the title are
+     * in XRAM they would show whatever was there. */
+    spr_commit();
+    hud_commit();
+    bg_show();
+    hud_show();
 
     int16_t last_cam = 0;
     int8_t pan = 1;

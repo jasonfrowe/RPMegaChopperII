@@ -1,5 +1,6 @@
 #include "fx.h"
 #include "game.h"
+#include "level.h"
 #include "sprites.h"
 #include "weather.h"
 #include "xram.h"
@@ -49,9 +50,17 @@ void snow_init(void)
 
 static uint8_t active; /* how many flakes are falling: more in a storm */
 
+/* Level 4's searchlight has some of their sprites. */
+static uint8_t flake_count(void)
+{
+    return level_theme == THEME_RAIL ? SPR_SNOW_COUNT - SPR_BEAM_COUNT : SPR_SNOW_COUNT;
+}
+
 void snow_update(int16_t camera_dx)
 {
     active = CALM_FLAKES + (uint8_t)((SPR_SNOW_COUNT - CALM_FLAKES) * storm / STORM_MAX);
+    if (active > flake_count())
+        active = flake_count();
     /* How far a flake of each depth moves across this frame: the wind blows
      * near ones hardest, and they slide against the camera by their depth. */
     int16_t across[5];
@@ -74,7 +83,7 @@ void snow_update(int16_t camera_dx)
 
 void snow_render(void)
 {
-    for (uint8_t i = 0; i < SPR_SNOW_COUNT; i++) {
+    for (uint8_t i = 0, n = flake_count(); i < n; i++) {
         flake_t *f = &flakes[i];
         if (i >= active) {
             spr_hide(SPR_SNOW_START + i);

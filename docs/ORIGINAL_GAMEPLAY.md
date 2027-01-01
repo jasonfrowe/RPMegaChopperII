@@ -157,6 +157,13 @@ down, of its middle), it stops, drops (starting at 1 px/frame, gravity
   press turns it all the way to the other side, in 16 frames, and it can be
   turned back halfway; it no longer stops facing the screen. Turning works in
   the air only, as in the original.
+- **Flying backward** is half as fast (1.25 px/frame). Turned round at full
+  speed, the chopper now slows to that; it used to keep its speed.
+- **Four wait outside.** An opened prison lets four out. The rest stay inside
+  until a chopper with room lands within 150 px of the door; then one comes
+  out every 30 frames, never more than four at a time. (Opening the doors and
+  coming back later emptied a prison at no risk.) Passengers no longer use up
+  a slot: up to 12 can be out of the prisons, over the whole sector.
 - **A limited load:** 60 rounds (held down, 7 s) and 8 bombs. On the helipad
   they come back at a round a frame and a bomb every 10 frames. A new chopper
   is full.
@@ -165,9 +172,8 @@ down, of its middle), it stops, drops (starting at 1 px/frame, gravity
 
 - **Waiting spots:** the original sends each hostage to one of four spots
   near its prison by slot number, so they still bunch at the door. The
-  sequel gives each of the 16 its own spot, 12 px apart on both sides of
-  the door, the first ones out going furthest, so they spread along the
-  prison and the doorway stays clear.
+  sequel gives each of the four outside its own, 20 and 32 px either side of
+  the door, the first ones out going furthest, so the doorway stays clear.
 - **Keeping apart:** a hostage walking straight at another doesn't make it
   stop, so two can't freeze face to face.
 - **Bombs open prisons** too, and the cannon still does.
@@ -295,8 +301,7 @@ sets each level's pace) keeps the rules above but swaps the enemies:
 The numbers are in `src/foes3.c` and `levels[]` (`src/level.c`).
 
 - **Uneven prisons.** 8, 12, 20 and 24 hostages, nearest to farthest: 64, as
-  everywhere. Still at most 16 out or aboard at once, so the big ones take
-  more than one trip.
+  everywhere. The big ones take more than one trip.
 - **Thin ice**, everywhere up to 80 px west of the border. A landed chopper
   loads the 64 px stretch it stands on: cracks after 2.5 s, worse ones
   after 4.5 s, each with a warning, and it breaks after 6.5 s. That takes the
@@ -325,9 +330,44 @@ The numbers are in `src/foes3.c` and `levels[]` (`src/level.c`).
   each, 400 for the last), or one bomb from above; flying into it destroys both.
   The next can come 15 s later.
 
+## Level 4, the railway: a prison on a train
+
+The numbers are in `src/foes4.c`. No vehicles: three prisons of 8, 16 and 24
+hostages, nearest to farthest, each with a missile site, and a train with 16.
+
+- **The train** comes out of the west tunnel (x 80) after 5 s, runs to the east
+  one (x 3616, short of the border) at 1.5 px/frame, about 40 s, and comes back after
+  15 s. Nothing destroys it. A bomb on the ground makes a crater in the track,
+  one at a time; the train brakes over the last 48 px and stops short of it. A
+  bomb on the engine stops it where it is. It stands for 20 s, the crater is
+  mended and it goes on. It whistles leaving a tunnel, and 3 s before it sets off.
+- **Its prison car** opens to a shot (within 12 px of the door's middle) or a bomb
+  (20 px), only while it stands. Hostages get off only then, by the rule of four.
+- **Run over:** moving, it destroys a chopper whose skids are lower than 6 px
+  below its roof, and kills hostages on foot within 6 px of its front, so those
+  beside it when it sets off are safe until it comes back. A chopper on the
+  ground is warned at 360 px, 4 s.
+- **Its gun** is the jeeps', for a chopper within 110 px across and 80 px up to
+  its middle, with rounds that fly 116 px and 30 to 70 frames between bursts. A bomb puts it out
+  for 10 s (250 points). In the last 3 s it blinks, there is a warning if it is in
+  view, and it can be bombed again. It holds fire 2 s more for a landed chopper.
+- **Missile sites**, manned from the start, for a chopper in the air at any
+  height within 200 px. They hold fire for 40 frames after coming into view. The
+  reticle closes at 5 px/frame, locks for 18 frames, and a level 2 rocket leaves straight for the
+  chopper, but not while it is within 48 px across: at that range it
+  hit before it could be seen. Then 60 to 100 frames' reload. The cannon or a bomb
+  wrecks one (250 points), rebuilt after 10 s.
+- **Searchlights**, six, between the prisons; the nearest to the middle of the
+  screen is lit. It leans up to 31 degrees either way. It sees a chopper whose
+  middle is more than 80 px up, and follows it, at 1.8 px/frame at the top of the
+  sky. After 30 frames in the light, flak: a shell every 20 frames, 32 in the air,
+  aimed where the chopper will be, the first 48 px to one side and each 16 px
+  nearer. A burst within 14 px across and 12 up or down destroys the chopper. It goes on
+  for 40 frames after the light loses it. The lamps can't be harmed.
+
 ## Going round again
 
 After the last level the game goes back to the first, harder each time
 round: vehicles about a second sooner; jets, worms or gunships a prison
 earlier; storms at full strength; ice that breaks in 4.9 s, and a gunship
-every 9 s.
+every 9 s; a train at 1.75 px/frame that stands for 15 s.

@@ -5,9 +5,10 @@
 #include <stdbool.h>
 
 /* Hostages out in the snow. Those aboard are only counted (cargo_count),
- * but out and aboard together never pass MAX_ACTIVE_HOSTAGES, as in the
- * original, where a hostage kept its slot while aboard. */
+ * and take no slot. */
 #define MAX_ACTIVE_HOSTAGES 16
+#define MAX_WAITING 12 /* out of the prisons, all together: the other slots are for letting passengers off */
+#define OUT_AT_ONCE 4  /* out of one prison */
 
 typedef enum
 {
@@ -23,7 +24,7 @@ typedef struct
 {
     hostage_state_t state;
     int32_t world_x; /* subpixels, left edge of the 16-pixel sprite */
-    uint8_t home;    /* prison it came from */
+    int16_t door;    /* the door it came out of: its middle, world x */
     uint8_t spot;    /* where it waits: the order it came out in */
     uint8_t pose;    /* the frame to show; HP_FLIP turns it round */
     uint8_t timer;   /* runs through the pictures of what it is doing */
@@ -44,6 +45,8 @@ static inline bool hostage_on_foot(const hostage_t *h)
 void hostages_init(void);
 /* A hostage steps out of prison `home`'s door at world x, if it can. */
 bool hostages_spawn(uint8_t home, int16_t x);
+/* How many are out of the door at world x. */
+uint8_t hostages_out(int16_t door);
 void hostages_update(void);
 void hostages_render(void);
 /* A cannon shot, or a falling shell, at world (x, y): kills a hostage there. */

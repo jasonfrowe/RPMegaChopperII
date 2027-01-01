@@ -232,6 +232,16 @@ def ice_break():
     return s.off()
 
 
+def whistle():
+    """A steam train's whistle: a breathy chord's worth of wobble, twice."""
+    s = Sfx(8).patch(mod_mult=3, mod_tl=26, car_mult=2, car_ar=9, car_dr=1, car_sl=1, car_rr=6, feedback=5)
+    for ms in (180, 420):
+        for i in range(ms // 60):
+            s.on(560 if i % 2 else 580).wait(60)
+        s.sweep(560, 500, 60, 3).off().wait(70)
+    return s
+
+
 SFX = [
     ("ROTOR", rotor),
     ("VULCAN", vulcan),
@@ -249,6 +259,7 @@ SFX = [
     ("EXTEND", extend),
     ("ICE_CRACK", ice_crack),
     ("ICE_BREAK", ice_break),
+    ("WHISTLE", whistle),
 ]
 
 

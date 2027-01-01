@@ -10,7 +10,8 @@ enum
 {
     THEME_TUNDRA, /* tanks, the balloon, jets */
     THEME_BOREAL, /* jeeps, rocket turrets, worms */
-    THEME_STRAIT  /* hovercraft, gunships, thin ice */
+    THEME_STRAIT, /* hovercraft, gunships, thin ice */
+    THEME_RAIL    /* the train, which is one of the prisons */
 };
 
 /* What changes from level to level and lap to lap. Times in frames. */

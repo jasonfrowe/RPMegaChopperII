@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fly low past an opened prison at full speed, toward home, without dodging,
-and count how often its tanks (level 1), jeeps (level 2) or hovercraft (level 3) fire and hit.
+and count how often its tanks (level 1), jeeps (level 2) hovercraft (level 3) or missile sites (level 4) fire and hit.
 
   tools/flypast.py [PASSES] [ROM_DIR]     # 12 passes at each height; the built ROM
 """
@@ -34,7 +34,7 @@ def run(a):
             prev[i]=age
         if lv<lives0: return a,shots,True
     return a,shots,False
-LEVELS=(1,2,3)
+LEVELS=(1,2,3,4)
 K=int(sys.argv[1]) if len(sys.argv)>1 else 12
 J=[(g,y,s) for g in LEVELS for y in (165,125) for s in range(K)]
 with ThreadPoolExecutor(8) as ex: R=list(ex.map(run,J))

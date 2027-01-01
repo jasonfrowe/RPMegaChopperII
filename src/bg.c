@@ -40,7 +40,10 @@ void bg_init(void)
     xram0_write(XRAM_FAR_CONFIG, &far_cfg, sizeof(far_cfg));
     xram0_write(XRAM_MID_CONFIG, &mid_cfg, sizeof(mid_cfg));
     xram0_write(XRAM_FG_CONFIG, &fg_cfg, sizeof(fg_cfg));
+}
 
+void bg_show(void)
+{
     xreg_vga_mode2(MODE2_4BPP | MODE2_8X8, XRAM_FAR_CONFIG, 0, HUD_H, FAR_Y + FAR_MAP_ROWS * FAR_TILE);
     xreg_vga_mode2(MODE2_4BPP | MODE2_8X8, XRAM_MID_CONFIG, 1, MID_Y, MID_Y + MID_MAP_ROWS * MID_TILE);
     xreg_vga_mode2(MODE2_4BPP | MODE2_16X16, XRAM_FG_CONFIG, 2, FG_Y, SCREEN_H);
@@ -158,6 +161,8 @@ void bg_animate(uint8_t storm_level)
 
 static void door_tiles(uint8_t i, const uint8_t (*t)[DOOR_W])
 {
+    if (ON_RAILS(i))
+        return;
     for (uint8_t r = 0; r < DOOR_TILE_ROWS; r++)
         xram0_write(XRAM_MAP_FG + (DOOR_TILE_ROW0 + r) * FG_MAP_COLS + compound_cols[i] + DOOR_COL, t[r], DOOR_W);
 }

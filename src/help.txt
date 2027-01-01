@@ -17,8 +17,9 @@ On the title screen, left and right pick the sector to start in.
 1. Shoot the red-marked blast door of a prison, or drop a bomb on it.
    Speeding up tips the nose, and the cannon, down. You carry 60 rounds
    and 8 bombs: land on the helipad at home to reload.
-2. Land near the hostages. They run to the chopper and climb aboard,
-   16 at most. Don't come down on top of them.
+2. Four hostages come out. Land near them: they run to the chopper and
+   climb aboard, 16 at most, and the rest follow. Don't come down on
+   top of them.
 3. Fly them home to the helipad by the medical station at the east end,
    and land. They get off one at a time and run inside.
 4. The sector is clear when all 64 hostages are home or lost.
@@ -41,7 +42,15 @@ Hovercraft race you, but slide too far when you turn back, and their guns
 don't reach far up: hover over them and bomb them. Stay up high
 and a gunship comes to fight you: keep changing height, and hit it three
 times, or stay low until it leaves. The prison ships hold 8 to 24.
+Sector 4, the railway: one prison is a car of a train. Bomb the track in
+its way, or its engine, to stop it for 20 seconds, then blow open the
+car's door. It whistles before it leaves. It runs over a chopper on the
+ground and hostages on the track. Bomb its gun to quiet it for a while.
+Missile sites on the prison roofs fire at anything in the air near them:
+wreck one before you land. High up, keep out of the searchlights: once
+they have you, flak bursts nearer and nearer. Fly fast, or low.
 After the last sector it goes round again, harder.
-Nothing attacks near the home base, east of the border flag. Now and
-then a blizzard blows in: it's hard to see and the wind pushes you about. If the chopper goes down, everyone
-aboard is lost.
+Backward you fly at half speed. Nothing attacks near the home base, east
+of the border flag. Now and then a blizzard blows in: it's hard to see
+and the wind pushes you about. If the chopper goes down, everyone aboard
+is lost.
