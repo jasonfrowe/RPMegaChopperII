@@ -230,6 +230,17 @@ def _bass_airwolf(c, base, tones, bar, last):
         c.off("bass", base + r + 1)
 
 
+def _bass_railway(c, base, tones, bar, last):
+    """Railway: the wheels over the joints, a galloping root with the fifth
+    or the octave under the second half of the bar."""
+    lo = 12 * c.mood.bass_octave + tones[0] % 12
+    turn = c.state.setdefault("rail_bass", c.rng.choice([(0, 0, 7, 0), (0, 0, 12, 7), (0, 7, 0, 12)]))
+    for b, iv in enumerate(turn):
+        for r, v in ((0, 3), (2, -3), (3, -2)):
+            c.put("bass", base + b * BEAT + r, lo + (iv if r == 0 or b == 3 else 0), vol_add=v)
+            c.off("bass", base + b * BEAT + r + 1)
+
+
 # ---- arp ----------------------------------------------------------------
 
 def _arp_chug(c, base, tones, bar, last):
@@ -315,6 +326,18 @@ def _echo(c, rows):
             else:
                 v = max(0, (cell.vol if cell.vol is not None else c.base_vol["lead"]) - 14)
                 c.rows["pad"][e] = RowCell(note=cell.note, ins=c.ins["pad"], vol=v)
+
+
+def _pad_whistle(c, base, tones, bar, last):
+    """A held chord tone, and at the end of the phrase the engine's whistle:
+    long, long, short, long, as at a crossing."""
+    if not last:
+        _pad_hold(c, base, tones, bar, last)
+        return
+    p = _nearest_chord_tone(12 * (c.mood.arp_octave + 1) + tones[2] % 12, tones)
+    for r, n in ((0, 3), (4, 3), (8, 1), (10, 5)):
+        c.put("pad", base + r, p, vol_add=2)
+        c.off("pad", base + r + n)
 
 
 # ---- drums --------------------------------------------------------------
@@ -416,6 +439,23 @@ def _drums_airwolf(c, base, tones, bar, last):
                 c.drum("hat", base + r, OPEN_HAT if (c.drive and r == 14) else HAT, vol_add=0)
             else:
                 c.drum("hat", base + r, HAT, vol_add=(-3 if r % 4 == 0 else -8))
+
+
+def _drums_railway(c, base, tones, bar, last):
+    """Railway: brushed 16ths on the snare that push the off-beats, and the
+    engine's chuff on the hat, one strong in four."""
+    for r in ([0, 8] if bar % 2 == 0 else [0, 6, 8]) + ([14] if c.hot and bar % 2 else []):
+        c.drum("kick", base + r)
+    if not _snare_roll(c, base, last, 0.5):
+        for r in range(RPB):
+            if r in (4, 12):
+                c.drum("snare", base + r)
+            elif r % 4 in (2, 3):
+                c.drum("snare", base + r, vol_add=(-12 if r % 4 == 2 else -15))
+    if not _crash_or_fill(c, base, bar, last):
+        for r in range(0 if bar else 2, RPB):
+            if r % 4 != 1:
+                c.drum("hat", base + r, vol_add=(1 if r % 4 == 0 else -9))
 
 
 def M(o):
@@ -562,3 +602,39 @@ STYLES: Dict[int, Style] = {
         drums=_drums_airwolf,
     ),
 }
+
+class _Railway(Style):
+    """Airwolf's chords, hooks and sequencer over a train's rhythm. What the
+    chunk composer wrote is then worked over, so a seed keeps its tune: no high
+    notes, and an inner voice that moves under it where the pad held one."""
+    TOP = 67  # G5: what goes above comes down an octave, a whole bar together if it can
+
+    def generate_chunk(self, rng, mood, ins, chords, root, base_vol, jitter, bars):
+        rows = super().generate_chunk(rng, mood, ins, chords, root, base_vol, jitter, bars)
+        zero = note_value(0, 0)
+        low = 12 * (mood.lead_octave - 1)
+        pad, prev = {}, 12 * (mood.arp_octave - 1) + 7
+        for bar in range(bars):
+            cells = [rows["lead"][r] for r in range(bar * RPB, (bar + 1) * RPB) if r in rows["lead"]]
+            notes = [c for c in cells if c.note != NOTE_OFF]
+            if notes and max(c.note for c in notes) - zero > self.TOP and min(c.note for c in notes) - zero - 12 >= low:
+                for c in notes:
+                    c.note -= 12
+            for c in notes:
+                while c.note - zero > self.TOP:
+                    c.note -= 12
+            tones = _chord_tones(root, chords[bar % len(chords)])
+            for half, want in ((0, tones[1]), (8, tones[2] if bar % 2 else tones[0])):
+                p = prev + (want - prev + 6) % 12 - 6
+                while p > 12 * mood.arp_octave + 2:
+                    p -= 12
+                while p < 12 * (mood.arp_octave - 1):
+                    p += 12
+                pad[bar * RPB + half] = RowCell(note=zero + p, ins=ins["pad"], vol=min(63, base_vol["pad"] + 4))
+                prev = p
+        rows["pad"] = pad
+        return rows
+
+
+STYLES[15] = _Railway(**{**vars(STYLES[14]), "name": "railway", "bass": _bass_railway, "pad": _pad_whistle,
+                         "drums": _drums_railway})

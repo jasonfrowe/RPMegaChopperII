@@ -77,8 +77,15 @@
    "png": "images/level4/mid_tiles.png",
    "w": 8,
    "h": 8,
-   "max": 7168,
-   "size": 7168
+   "max": 6528,
+   "size": 6528
+  },
+  {
+   "png": "images/level1/jet.png",
+   "w": 40,
+   "h": 16,
+   "bpp": 4,
+   "size": 640
   },
   {
    "png": "images/level4/fg_tiles.png",

@@ -178,14 +178,14 @@
     "command": ".venv/bin/python gtools/generate_music.py --track gameover --seed 999 --style 14 --vol 0,0,0,0,0,0,0 --patch 3D,50,27,32,FD,FE,FF --prog 0,3 --export-vgm"
   },
   "Stage4": {
-    "seed": 404,
-    "style": 9,
-    "style_name": "silvergun",
+    "seed": 424,
+    "style": 15,
+    "style_name": "railway",
     "vol": "0,0,0,0,0,0,0",
-    "patch": "38,31,2A,32,FD,FE,FF",
+    "patch": "49,2E,23,58,FD,FE,FF",
     "roles": "lead,arp,bass,pad,kick,snare,hat",
     "mood": {
-      "key_root": 4,
+      "key_root": 7,
       "scale": "minor",
       "bpm": 150,
       "intensity": 0.75,
@@ -197,11 +197,11 @@
       "meter": "4/4",
       "form": "song"
     },
-    "prog": "6,7",
-    "bpm": null,
+    "prog": "0,2",
+    "bpm": 150.0,
     "exported_vgm": true,
-    "date": "2026-10-18",
-    "command": ".venv/bin/python gtools/generate_music.py --track stage4 --seed 404 --style 9 --vol 0,0,0,0,0,0,0 --patch 38,31,2A,32,FD,FE,FF --prog 6,7 --export-vgm"
+    "date": "2027-01-01",
+    "command": ".venv/bin/python gtools/generate_music.py --track stage4 --seed 424 --style 15 --vol 0,0,0,0,0,0,0 --patch 49,2E,23,58,FD,FE,FF --prog 0,2 --bpm 150 --export-vgm"
   },
   "Boss4": {
     "seed": 404,

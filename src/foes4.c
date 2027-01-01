@@ -1,5 +1,6 @@
 /* Level 4, the railway: an armoured train that runs through the sector on
- * one track, and is its fourth prison. */
+ * one track, and is its fourth prison; missile sites, searchlights, and level
+ * 1's jets. */
 
 #include <rp6502.h>
 #include <stdlib.h>
@@ -17,6 +18,9 @@
 
 /* An overlay: see overlay.ld and foes.h. */
 #pragma clang section text=".ovl4.text" rodata=".ovl4.rodata"
+
+#define JET_IMG XRAM_IMG_RAILJET
+#include "jet.h"
 
 /* --- The train --------------------------------------------------------------- */
 /* It comes out of one tunnel, runs to the other, and after a while comes back.
@@ -619,6 +623,7 @@ ENTRY void foes4_init(vehicle_t *v)
     mg_reload = GUN_RELOAD;
     mg_chance = GUN_CHANCE;
     batteries_init();
+    jet_init();
     beam_init();
     wheels = 255;
     train.gun_out = 0;
@@ -652,6 +657,7 @@ ENTRY void foes4_update(int16_t ccx, int16_t ccy, bool safe)
     update_beam(ccx, ccy, safe);
     update_train(ccx);
     update_gun(ccx);
+    update_jet(ccx, safe);
     door_follow();
 }
 
@@ -701,12 +707,13 @@ ENTRY bool foes4_bomb_falling(int16_t x, int16_t y)
 
 ENTRY bool foes4_hit(int16_t x, int16_t y)
 {
-    return battery_hit(x, y, 14) || (y > TRAIN_TOP + 2 && y < GROUND_LINE && open_door(x, 12));
+    return jet_hit(x, y) || battery_hit(x, y, 14) || (y > TRAIN_TOP + 2 && y < GROUND_LINE && open_door(x, 12));
 }
 
 ENTRY bool foes4_seen(int16_t *x, int16_t *height)
 {
-    *height = 0;
+    if (*height) /* the flyers' blip */
+        return jet_seen(x, height);
     *x = car_x(CAR_LOCO) + LOCO_W / 2;
     return car_out(CAR_LOCO);
 }
@@ -749,6 +756,7 @@ ENTRY void foes4_render(int16_t cam)
         spr_hide(SPR_BALLOON_START);
     }
     batteries_render(cam);
+    jet_render(cam);
     beam_render(cam);
     bool west = cam < TUNNEL_WEST_X + PORTAL_W;
     spr_place(SPR_BALLOON_START + 1, XRAM_IMG_PORTAL, PAL_BALLOON, WH(PORTAL_W, PORTAL_H),

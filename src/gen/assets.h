@@ -36,7 +36,7 @@ static const uint16_t aurora_waves[LEVEL_BANKS][AURORA_WAVE_N] = {
     {0x39E1, 0x52E2, 0x6423, 0x7DA6, 0x96EA, 0xC7F2, 0xA72B, 0x85E6, 0x6C64, 0x5322},
     {0x40A4, 0x7928, 0xA1EC, 0x8466, 0x96A8, 0xD7F5, 0xAF2C, 0x8D67, 0xA22B, 0x60E6},
     {0x69ED, 0x6A2F, 0x7273, 0x72F7, 0x6BBB, 0x74BE, 0x6BFC, 0x7337, 0x7273, 0x6A2F},
-    {0x30E2, 0x38E3, 0x4123, 0x4924, 0x5165, 0x51A5, 0x5165, 0x4924, 0x4123, 0x38E3},
+    {0x4924, 0x5165, 0x59A6, 0x6A27, 0x7AA9, 0x8AEB, 0x7AA9, 0x6A27, 0x59A6, 0x5165},
 };
 static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C, 0x297C, 0x20F4};
 #define MID_BEACON_OFF 0x1068
@@ -225,6 +225,7 @@ static const uint16_t mid_beacon_on[LEVEL_BANKS] = {0x297C, 0x297C, 0x297C, 0x20
 #define FG_MAP_COLS 288
 #define FG_MAP_ROWS 9
 #define FG_Y 96
+#define RAILJET_TILES 20 /* of level 4's hill tiles, given up to the jet */
 
 /* The world, the same in every level but for where the prisons stand. */
 #define WORLD_W_PX 4608
@@ -250,7 +251,7 @@ static const uint8_t door_intact[LEVEL_BANKS][DOOR_TILE_ROWS][DOOR_W] = {
     {{37, 38}, {67, 68}, {103, 104}},
     {{40, 41}, {70, 71}, {106, 107}},
     {{32, 33}, {56, 57}, {84, 85}},
-    {{40, 41}, {70, 71}, {105, 106}},
+    {{49, 50}, {78, 79}, {109, 110}},
 };
 static const uint8_t door_breached[LEVEL_BANKS][DOOR_TILE_ROWS][DOOR_W] = {
     {{186, 187}, {188, 189}, {190, 191}},

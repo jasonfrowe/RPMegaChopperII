@@ -111,6 +111,7 @@ STYLE_EUROBEAT = 11
 STYLE_CHIPARCADE = 12
 STYLE_FUSION = 13
 STYLE_AIRWOLF = 14
+STYLE_RAILWAY = 15
 STYLE_NAMES = {
     STYLE_SILPHEED: "silpheed",
     STYLE_KRAFTWERK: "kraftwerk",
@@ -127,6 +128,7 @@ STYLE_NAMES = {
     STYLE_CHIPARCADE: "chiparcade",
     STYLE_FUSION: "fusion",
     STYLE_AIRWOLF: "airwolf",
+    STYLE_RAILWAY: "railway",
 }
 assert all(STYLE_NAMES[k] == v.name for k, v in arcade.STYLES.items())
 

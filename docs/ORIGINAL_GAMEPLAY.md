@@ -320,7 +320,8 @@ The numbers are in `src/foes3.c` and `levels[]` (`src/level.c`).
   that hovers or drifts they stop, and stay until it is 32 px off, so they can
   be bombed. The cannon or any bomb kills one. 200 points.
 - **A gunship instead of jets**, once two prisons are open. After 1.5 s with
-  the chopper's top above screen row 100, a warning says which side it comes from; it
+  the chopper 60 px or more above landed height, where the hovercraft can't
+  reach, a warning says which side it comes from; it
   arrives 1 s later. It stays 112 px off to one side, facing the chopper, and
   follows its height at 0.8 px/frame (the chopper climbs at 1.25 and dives at
   1.75), never below row 128. Within 7 px of the chopper's height it fires
@@ -364,6 +365,9 @@ hostages, nearest to farthest, each with a missile site, and a train with 16.
   aimed where the chopper will be, the first 48 px to one side and each 16 px
   nearer. A burst within 14 px across and 12 up or down destroys the chopper. It goes on
   for 40 frames after the light loses it. The lamps can't be harmed.
+- **Jets**, level 1's, once two prisons are open: a bomber for a chopper
+  landed more than 2 s, which is otherwise safe beside a wrecked missile site, and a
+  fighter for one up high for 3 s.
 
 ## Going round again
 

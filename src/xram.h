@@ -336,6 +336,8 @@ _Static_assert((XRAM_OPL & 0xFF) == 0, "The OPL2 registers must start on a page 
 #define XRAM_IMG_BEAM (XRAM_IMG_ENEMY + BEAM_OFS)
 #define XRAM_IMG_LAMP (XRAM_IMG_ENEMY + LAMP_OFS)
 #define XRAM_IMG_BATTERY (XRAM_IMG_ENEMY + BATTERY_OFS)
+/* Level 4's jet, in place of its last hill tiles. */
+#define XRAM_IMG_RAILJET (XRAM_TILES_MID + (MID_TILES - RAILJET_TILES) * MID_TILE_BYTES)
 #define XRAM_IMG_RAILROCKET (XRAM_IMG_ENEMY + RAILROCKET_OFS) /* level 2's rocket, in this level's bank */
 #define XRAM_IMG_BOMB offsetof(xram_layout_t, img_bomb)
 #define XRAM_IMG_BULLET offsetof(xram_layout_t, img_bullet)

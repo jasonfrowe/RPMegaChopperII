@@ -26,7 +26,7 @@ purpose. HANDOFF.md has the current state, the balance review and the backlog. S
 - **XRAM is full** (a few bytes left at most; `xram.h` stops the build). Room was made by keeping the sound effects in RAM, and by the logo and the hostages sharing
   a place: `load_shared()` in main.c fills it for the title or for a game. The font's pages have 8 x 32 bytes spare.
 - RAM: each level's enemies are code in an overlay (`foes<N>.c`, `overlay.ld`), loaded by `level_enter()`: all share one place, as large as the largest. The build
-  prints what is free (1.2 KB). An overlay may use itself and resident code only, its entry points are `ENTRY`, its variables and bare strings stay resident:
+  prints what is free (0.1 KB). An overlay may use itself and resident code only, its entry points are `ENTRY`, its variables and bare strings stay resident:
   `foes.h`. `tools/ovlcheck.py` stops the build if one uses another.
 - Each level's enemies, tiles, maps and palettes are a bank, `ROM:level<N>.bin`, loaded by `level_enter()`. All levels share the world layout but for where the prisons stand and how many
   each holds (`compound_cols`, `level->hostages`; 64 in all), and `ENEMY_IMG_BYTES`, the size of the largest set of enemies.

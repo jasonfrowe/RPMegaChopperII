@@ -98,9 +98,9 @@ TRACKS: list = [
     ),
     TrackSpec(
         resource="Stage4",
-        description="Stage 4, Scorched Sands",
+        description="Stage 4, The Railway",
         aliases=["stage4", "level4"],
-        mood=MoodPreset(key_root=4, scale="minor", bpm=150, intensity=0.75, target_seconds=150.0, lead_octave=5),
+        mood=MoodPreset(key_root=7, scale="minor", bpm=150, intensity=0.75, target_seconds=150.0, lead_octave=5),
     ),
     TrackSpec(
         resource="Boss4",

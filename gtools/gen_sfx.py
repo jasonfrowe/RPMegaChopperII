@@ -4,10 +4,11 @@
 Adapted from RPDemo's tools/generate_sfx.py. Each effect is a short stream
 of OPL2 register writes and waits (0x5A reg val, 0x61 wait16, 0x66 end),
 on channel 7 (player) or 8 (enemy); music never uses those two channels.
-All the streams are packed into one blob that the ROM loads into XRAM.
+All the streams are packed into one blob that the game keeps in RAM, two bytes
+to a write or a wait (pack()).
 
 Writes:
-  music/sfx.bin          the blob, loaded at XRAM_SFX_DATA
+  music/sfx.bin          the blob, read by sfx_init()
   music/sfx/<name>.vgm   each effect alone, for auditioning
   src/gen/sfx_ids.h      an id per effect and its offset in the blob
 
@@ -263,6 +264,25 @@ SFX = [
 ]
 
 
+def pack(stream):
+    """The VGM stream in fewer bytes: reg val (registers start at 0x20), a wait
+    as hi lo, which is under 0x20, and 0xFF at the end. src/sfx.c plays it."""
+    out, i = bytearray(), 0
+    while stream[i] != 0x66:
+        a, b = stream[i + 1], stream[i + 2]
+        if stream[i] == 0x5A:
+            assert 0x20 <= a < 0xFF
+            out += bytes((a, b))
+        else:
+            n = a | b << 8
+            while n:
+                k = min(n, 0x1FFF)
+                out += bytes((k >> 8, k & 0xFF))
+                n -= k
+        i += 3
+    return out + b"\xff"
+
+
 def main():
     blob = bytearray()
     offsets = []
@@ -270,7 +290,7 @@ def main():
     for name, fn in SFX:
         data = fn().stream()
         offsets.append(len(blob))
-        blob += data
+        blob += pack(data)
         hdr = bytearray(0x40)
         hdr[0:4] = b"Vgm "
         (ROOT / "music" / "sfx" / f"{name.lower()}.vgm").write_bytes(bytes(hdr) + data)

@@ -485,8 +485,11 @@ bool enemies_check_hit(int16_t x, int16_t y)
 bool enemies_seen(uint8_t i, int16_t *x, int16_t *height)
 {
     *height = 0;
-    if (!veh.w && i)
-        return false;
+    if (!veh.w) {
+        if (i == 1)
+            return false;
+        *height = i; /* tells it which: the first is on the ground, the last flies */
+    }
     if (veh.w && i < TANKS_ACTIVE) {
         *x = FROM_SUB(tanks[i].x) + veh.w / 2;
         return tanks[i].active;

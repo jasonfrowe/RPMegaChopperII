@@ -24,27 +24,27 @@ enum
     SFX_COUNT,
 };
 
-#define SFX_BLOB_SIZE 3524
+#define SFX_BLOB_SIZE 2356
 
 #ifdef SFX_OFFSETS
 static const uint16_t sfx_offsets[SFX_COUNT] = {
     0, /* ROTOR */
-    70, /* VULCAN */
-    158, /* BOMB_DROP */
-    327, /* HOSTAGE_BOARD */
-    388, /* HOSTAGE_SAVED */
-    494, /* PLAYER_DIE */
-    1050, /* TANK_FIRE */
-    1147, /* JET_FLYBY */
-    1358, /* EXPLODE */
-    1581, /* BIG_EXPLODE */
-    2089, /* HOSTAGE_WAVE */
-    2213, /* HOSTAGE_DIE */
-    2310, /* WARNING */
-    2659, /* EXTEND */
-    2771, /* ICE_CRACK */
-    2940, /* ICE_BREAK */
-    3322, /* WHISTLE */
+    47, /* VULCAN */
+    106, /* BOMB_DROP */
+    219, /* HOSTAGE_BOARD */
+    260, /* HOSTAGE_SAVED */
+    331, /* PLAYER_DIE */
+    702, /* TANK_FIRE */
+    767, /* JET_FLYBY */
+    908, /* EXPLODE */
+    1057, /* BIG_EXPLODE */
+    1396, /* HOSTAGE_WAVE */
+    1479, /* HOSTAGE_DIE */
+    1544, /* WARNING */
+    1777, /* EXTEND */
+    1852, /* ICE_CRACK */
+    1965, /* ICE_BREAK */
+    2220, /* WHISTLE */
 };
 #endif
 

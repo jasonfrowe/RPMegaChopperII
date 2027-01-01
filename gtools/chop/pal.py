@@ -307,17 +307,21 @@ GUNSHIP = [
     (255, 90, 60),                                                  # 15 nav light
 ]
 
-# --- Level 4: the Railway, at night (rough) -----------------------------------
+# --- Level 4: the Railway, by moonlight -----------------------------------
 def tint(pal, r, g, b):
     return [pal[0]] + [(min(255, int(c[0] * r)), min(255, int(c[1] * g)), min(255, int(c[2] * b))) for c in pal[1:]]
 
 
-R_FAR = tint(FAR, 0.75, 0.7, 0.95)
-R_AURORA_WAVE = [(22, 24, 52), (26, 28, 58), (30, 32, 64), (36, 38, 72), (42, 44, 80),
-                 (46, 48, 86), (42, 44, 80), (36, 38, 72), (30, 32, 64), (26, 28, 58)]
+R_FAR = tint(FAR, 0.8, 0.75, 0.95)
+# Moonlight along thin cloud.
+R_AURORA_WAVE = [(36, 38, 74), (42, 44, 82), (50, 52, 92), (62, 64, 106), (78, 80, 124),
+                 (92, 94, 138), (78, 80, 124), (62, 64, 106), (50, 52, 92), (42, 44, 82)]
 R_FAR[8:13] = [R_AURORA_WAVE[k] for k in (0, 2, 4, 6, 8)]
+R_FAR[6] = (206, 198, 186)
 R_FAR[7] = (250, 244, 214)
 R_MID = tint(MID, 0.7, 0.72, 0.9)
+R_MID[12:14] = [(34, 32, 50), (62, 60, 84)]       # the viaduct's stone
+R_MID[15] = (98, 98, 128)
 R_FG = list(FG)
 TRAIN = [
     (0, 0, 0), OUT,

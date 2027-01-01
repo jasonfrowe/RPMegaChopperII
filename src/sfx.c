@@ -10,8 +10,8 @@
 
 /*
  * Sound effects play from RAM (XRAM is full), where sfx_init() reads
- * gtools/gen_sfx.py's blob. Each is a stream of 0x5A reg val (write), 0x61 lo hi (wait in
- * 44.1 kHz samples) and 0x66 (end). Two channels, each with its own
+ * gtools/gen_sfx.py's blob. Each is a stream of reg val (a write), hi lo (a wait in
+ * 44.1 kHz samples; hi is under 0x20, where no register is) and 0xFF (end). Two channels, each with its own
  * priority, so enemy noise never cuts off the player's own sounds.
  * Adapted from RPDemo's sfx.c.
  */
@@ -88,22 +88,17 @@ static void advance(channel_t *c)
             budget -= step;
             continue;
         }
-        uint8_t cmd = c->ptr[0];
-        if (cmd == 0x66) {
+        uint8_t reg = c->ptr[0];
+        if (reg == 0xFF) {
             c->priority = 0;
             return;
         }
-        uint16_t arg = c->ptr[1] | (uint16_t)c->ptr[2] << 8;
-        if (cmd == 0x5A) {
-            opl_write((uint8_t)arg, (uint8_t)(arg >> 8));
-            c->ptr += 3;
-        } else if (cmd == 0x61) {
-            c->wait = arg;
-            c->ptr += 3;
-        } else {
-            c->priority = 0;
-            return;
-        }
+        uint8_t val = c->ptr[1];
+        c->ptr += 2;
+        if (reg < 0x20)
+            c->wait = (uint16_t)reg << 8 | val;
+        else
+            opl_write(reg, val);
     }
 }
 

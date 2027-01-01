@@ -77,7 +77,7 @@ foreach(n RANGE 1 9)
 endforeach()
 
 # Streamed VGM music tracks in ROM
-foreach(track Title Stage1 Stage2 Stage3 Victory Gameover)
+foreach(track Title Stage1 Stage2 Stage3 Stage4 Victory Gameover)
     if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/music/${track}.vgm)
         rp6502_asset(RPMegaChopperII ${track}.vgm music/${track}.vgm)
     endif()

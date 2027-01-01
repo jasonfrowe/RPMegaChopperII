@@ -47,6 +47,7 @@ GEN = ROOT / "src" / "gen"
 
 # Tile budgets. Together with the sprites these fill XRAM; the game's
 # xram.h asserts that the whole layout fits.
+RAILJET_TILES = 20  # level 4 gives up this many hill tiles to level 1's jet, whose picture goes there
 FAR_TILES = 214
 MID_TILES = 224
 FG_TILES = 192
@@ -63,7 +64,8 @@ LEVELS = [
     {"n": 3, "far": strait.far_paint, "mid": strait.mid_paint, "fg": strait.fg_paint,
      "enemies": strait_sprites.SHEETS, "cols": strait.COLS},
     {"n": 4, "far": rail.far_paint, "mid": rail.mid_paint, "fg": rail.fg_paint,
-     "enemies": rail_sprites.SHEETS, "cols": rail.COLS},
+     "enemies": rail_sprites.SHEETS, "cols": rail.COLS, "landmarks": rail.LANDMARKS,
+     "far_exact": [rail.MOON], "mid_tiles": MID_TILES - RAILJET_TILES},
 ]
 SHARED = [s for s in sprites.SHEETS if s[0] not in LEVEL1_ENEMIES]
 
@@ -181,6 +183,7 @@ def header(shared, levels, enemy_bytes, maps):
         L += [f"#define {key}_TILE {t}", f"#define {key}_TILES {budgets[key.lower()]}",
               f"#define {key}_TILE_BYTES {t * t // 2}", f"#define {key}_MAP_COLS {cols}",
               f"#define {key}_MAP_ROWS {rows}", f"#define {key}_Y {y}"]
+    L.append(f"#define RAILJET_TILES {RAILJET_TILES} /* of level 4's hill tiles, given up to the jet */")
     L.append("")
     L.append("/* The world, the same in every level but for where the prisons stand. */")
     L.append(f"#define WORLD_W_PX {fg.W}")
@@ -229,9 +232,10 @@ def build_layers(lv):
     """Paint and cut a level's three layers. Returns the tiles and maps,
     and the door's tile ids."""
     far_img = lv["far"]()
-    ft, fmap, _ = tilemap.build(far_img, 8, pal.level_pal(lv["n"], "FAR"), FAR_TILES, transparent0=False)
+    exact = [far_img[y0:y1, x0:x1] for x0, y0, x1, y1 in lv.get("far_exact", ())]
+    ft, fmap, _ = tilemap.build(far_img, 8, pal.level_pal(lv["n"], "FAR"), FAR_TILES, extra=exact, transparent0=False)
     mid_img = lv["mid"]()
-    mt, mmap, _ = tilemap.build(mid_img, 8, pal.level_pal(lv["n"], "MID"), MID_TILES)
+    mt, mmap, _ = tilemap.build(mid_img, 8, pal.level_pal(lv["n"], "MID"), lv.get("mid_tiles", MID_TILES))
     fg_img, door_img, *ice = lv["fg"]()
     cols_ = lv.get("cols", fg.COMPOUND_COLS)
     # The door's ids, as painted and blown open. Both sets are protected,
@@ -246,7 +250,7 @@ def build_layers(lv):
         return fg_img[:, c0 * 16:c1 * 16]
     landmarks = [cols(cols_[0], cols_[0] + fg.COMPOUND_W),
                  cols(fg.BORDER_COL - 4, fg.BORDER_COL + 6),
-                 cols(fg.HANGAR_COL - 1, fg.W // 16)]
+                 cols(fg.HANGAR_COL - 1, fg.W // 16)] + [cols(*c) for c in lv.get("landmarks", ())]
     gt, gmap, look = tilemap.build(fg_img, 16, pal.level_pal(lv["n"], "FG"), FG_TILES,
                                    extra=[door_img, door_now] + list(ice[0].values() if ice else ()) + landmarks)
     intact = [[int(gmap[row0 + r, col0 + c]) for c in range(fg.DOOR_W)] for r in range(fg.DOOR_H + 1)]
@@ -334,8 +338,12 @@ def main():
                           "size": sheet_bytes(w, h, len(frames), name)})
         items.append({"pad": enemy_bytes - lv["used"]})
         for name, t, budget in (("far", 8, FAR_TILES), ("mid", 8, MID_TILES), ("fg", 16, FG_TILES)):
-            items.append({"png": f"{rel}/{name}_tiles.png", "w": t, "h": t, "max": budget * t * t // 2,
-                          "size": budget * t * t // 2})
+            jet = name == "mid" and lv["n"] == 4
+            size = (budget - RAILJET_TILES * jet) * t * t // 2
+            items.append({"png": f"{rel}/{name}_tiles.png", "w": t, "h": t, "max": size, "size": size})
+            if jet:
+                items.append({"png": "images/level1/jet.png", "w": sprites.JET_W, "h": sprites.JET_H, "bpp": 4,
+                              "size": RAILJET_TILES * 32})
         for name in ("far", "mid", "fg"):
             r, c = maps[name]
             items.append({"bin": f"{rel}/{name}_map.bin", "size": r * c})

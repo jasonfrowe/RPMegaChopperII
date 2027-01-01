@@ -72,7 +72,8 @@ longer match `gtools/music_manifest.json`. Running `generate_music.py`
 without `--scratch` writes over them, so use it only for new material. The
 rest of this section describes how the original tracks were generated.
 What the remaster changed is the bass: `25` on Stage 1, `23` on Stage 2.
-`Stage3.vgm` is as generated, with the command in the manifest.
+`Stage3.vgm` and `Stage4.vgm` are as generated, with the commands in the manifest. Stage 4's
+style is 15, **railway**: airwolf's chords and hooks over a train's rhythm.
 
 ### Patches
 

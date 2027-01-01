@@ -1,5 +1,5 @@
 """Level 4's enemies: the armoured train, a car a sheet, drawn going left, and
-the tunnel portal that hides it. ROUGH."""
+the tunnel portal that hides it."""
 
 from __future__ import annotations
 
@@ -105,11 +105,15 @@ def portal():
     """The hillside over the track with the arch at its left, 2 bits per pixel:
     1 dark, 2 the arch's stones, 3 rock."""
     a = np.full((24, 48), 3, np.uint8)
-    a[:, 0:6] = 2
-    a[:, 6] = 1
-    a[4::6, 0:6] = 1
-    a[0:4, 0:10] = 2
-    a[4, 0:10] = 1
+    a[:, 0:8] = 2
+    a[:, 8] = 1
+    for k, y in enumerate(range(3, 24, 5)):      # courses, their joints staggered
+        a[y, 0:9] = 1
+        a[y:y + 5, 3 if k % 2 else 5] = 1
+    a[0:3, 0:13] = 2                             # the lintel
+    a[3, 0:14] = 1
+    a[0:3, 13] = 1
+    a[0:3, 6] = 1
     return [a]
 
 

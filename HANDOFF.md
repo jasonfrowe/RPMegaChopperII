@@ -12,9 +12,12 @@ fires at anything in the air, but not within 48 px. A prison with column 0 in `c
 Six searchlights stand between the barracks; the one nearest the middle of the screen sweeps. Half a second in the light, above 80 px, and flak walks in on the
 chopper; speed or getting low is the way out: nothing harms the lamps, as the user wants. Flying the whole way along the top at full speed without dodging lost 11 of 16; 20 px lower, 0 of 16.
 The beam is 14 strips of sprite on plane 1, in place of 14 of the snow's (`spr_beam()`); the engine's wheels turn by swapping two colors.
-Art is `rail.py`, `rail_sprites.py`, and fills `ENEMY_IMG_BYTES` to the byte. **RAM is tight: about 1,200 bytes free.** This overlay is the largest, 2.2 KB over the next, so
+Art is `rail.py` (moonlit peaks, a viaduct), `rail_sprites.py`, and fills `ENEMY_IMG_BYTES` to the byte; the ground has no tiles left for more props. **RAM is full: about 100 bytes free.** (The sound effects were packed to fit the jet: `pack()` in gen_sfx.py.) This overlay is the largest, 4.8 KB over the next, so
 another level costs little, but resident code has no room: the title's code in an overlay of its own would make some.
-Still to do: final art, its own music (it plays Stage 1's).
+Level 1's jets come too (`jet.h`, code that foes1.c and foes4.c each include), once two prisons are open: sitting at an opened
+prison was safe for 30 s, and now lasts 5-7. Its picture takes the place of 20 of this level's hill tiles (`RAILJET_TILES`).
+The user has approved all of it, and it is on `main`. Music: `Stage4.vgm`, style 15 (`railway`), seed 424, the take the user
+picked; they found its high notes annoying and the tune flat, so `_Railway` in arcade.py brings the lead down under G5 and moves the pad under it.
 
 On the same branch, for every level, asked for by the user after playing: turned round at speed the chopper slows to the backward limit; four hostages wait outside a
 prison and the rest come out only for a landed chopper; passengers take no slot.
@@ -65,7 +68,8 @@ tanks, jeeps or hovercraft, flat out, never dodging. Shot down, of 32:
 `TANK_FIRE_CHANCE`, and for hovercraft `GLIDE_LEAD`, `HOVER_REACH`
 and `HOVER_ROUND_LIFE`. The user found the first hovercraft too mobile to bomb and reaching too high: slower, settling under a hovering chopper, and a short gun since.
 
-The gunship, 12 runs each: hovering up high, shot down every time, 4 s after getting there; climbing and diving 40 px or so, never; flying on west, once.
+The gunship now comes from 60 px up (`GS_AIR_ZONE`), was 88: the user wanted more of a threat, and 60-88 px was out of everything's reach. Holding a height of 68
+or 80 px, hovering or crossing: shot down 0 of 24 before, 24 of 24 now, in 4-5 s. Climbing and diving 40 px or so got away every time (measured before this change).
 
 Still open, for the user to decide:
 1. **No reason to choose anything.** A prison holds 16 and so does the chopper: four identical trips. Flying alone is about 2.4 minutes of a sector, and the farthest prison is 27
@@ -76,7 +80,7 @@ Still open, for the user to decide:
 
 ## Adding a level: what it takes
 - Art: modules like `strait.py` (three layers) and `strait_sprites.py`, palettes in `pal.py`, an entry in `LEVELS` in `gen_art.py`; the build finds `images/level<N>/`.
-- Limits: 214 far, 224 hill and 192 ground tiles; the enemies' pictures in 3,944 bytes (XRAM is full); an overlay of up to 8.1 KB costs nothing.
+- Limits: 214 far, 224 hill and 192 ground tiles; the enemies' pictures in 3,944 bytes (XRAM is full); an overlay of up to 10.3 KB costs nothing.
 - Code: `foes<N>.c` with every function in `FOES_DECLARE`, `.ovl<N>` in overlay.ld, a case in `FOES` and `FOES_RETURN` (enemies.c); a `THEME_` and rows in `levels[]`;
   in CMakeLists.txt the source, the music track and `foreach(n 1 2 3 4)`; `ENTRIES` in ovlcheck.py.
 

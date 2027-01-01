@@ -77,17 +77,26 @@ def paint(seed=7):
     d8 = bayer(H, W, 8)
     sky(img, yy, d8)
     aurora(img, yy, xx, d8, seed)
+    ridge = mountains(img, yy, xx, d8, seed, rng)
+    foothills(img, yy, d8, seed)
 
+    # Stars: only in clear sky above the mountains.
+    stars(img, rng, ridge)
+    return img
+
+
+def mountains(img, yy, xx, d8, seed, rng, width=(40, 90), top=(84, 126), slope=(0.6, 1.0), step=(0.5, 0.75)):
+    """The range, over the sky. Returns the row of its outline."""
     # Mountains: a range of peaks, each a pair of faces meeting at a ridge
     # line. The left face takes the light, the right face is in shadow, and
     # snow gullies run down both along the fall line.
     peaks = []
     x = 0.0
     while x < W:
-        w = rng.uniform(40, 90)
-        py = rng.uniform(84, 126)
-        peaks.append((x + w * 0.5, py, rng.uniform(0.6, 1.0), rng.uniform(0.6, 1.0)))
-        x += w * rng.uniform(0.5, 0.75)
+        w = rng.uniform(*width)
+        py = rng.uniform(*top)
+        peaks.append((x + w * 0.5, py, rng.uniform(*slope), rng.uniform(*slope)))
+        x += w * rng.uniform(*step)
     # Back to front: the lower a peak's summit, the nearer it stands.
     peaks.sort(key=lambda p: p[1])
     jag = (fbm(1, W, 3, seed + 35, octaves=2)[0] - 0.5) * 7
@@ -126,8 +135,10 @@ def paint(seed=7):
     col = np.where(haze & (d8 < (depth - 0.8) * 5), 5, col)
     img[mount] = col[mount].astype(np.uint8)
     img[mount & seam & ~edge] = 3
-    ridge = np.where(mount, yy, H).min(axis=0)
+    return np.where(mount, yy, H).min(axis=0)
 
+
+def foothills(img, yy, d8, seed):
     # Foothills in front: low, smooth and in shadow, so they cost few tiles.
     ridge2 = 160 + wave(W, [(3, 5), (5, 4), (8, 2)], seed + 40)
     below2 = yy - ridge2[None, :]
@@ -136,7 +147,3 @@ def paint(seed=7):
     c2 = np.where(v2 > 0.5, 13, np.where(v2 > 0.3, 4, 3))
     img[m2] = c2[m2].astype(np.uint8)
     img[m2 & ~np.roll(m2, 1, axis=0)] = 14
-
-    # Stars: only in clear sky above the mountains.
-    stars(img, rng, ridge)
-    return img

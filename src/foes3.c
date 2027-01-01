@@ -43,7 +43,7 @@ ENTRY void foes3_fire(tank_t *t, bool view, bool chasing, int16_t to_chopper, in
  * stays: it keeps off to one side, matches the chopper's height, and fires
  * straight ahead when it has it. It climbs and dives slower than the
  * chopper, and gives up on one that stays low. Three hits bring it down. */
-#define GS_AIR_ZONE 100       /* the chopper's top above this row is "up high" */
+#define GS_AIR_ZONE GS_FLOOR  /* the chopper's top above this row is "up high": just out of the hovercraft's reach */
 #define GS_AIR_WAIT 90        /* frames up there before it is sent */
 #define GS_WARN_TIME 60
 #define GS_AGAIN 900          /* frames after one leaves or is shot down before the next */
