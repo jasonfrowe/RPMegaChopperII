@@ -8,6 +8,7 @@
 #include "enemies.h"
 #include "fx.h"
 #include "game.h"
+#include "hiscore.h"
 #include "hostages.h"
 #include "hud.h"
 #include "input.h"
@@ -20,11 +21,8 @@
 #include "weather.h"
 #include "xram.h"
 
-#define HISCORE_FILE "chopper2.dat"
-
 game_state_t gstate;
 uint32_t score;
-uint32_t hiscore;
 uint8_t lives;
 uint8_t current_level = 1;
 uint8_t saved_count;
@@ -46,8 +44,10 @@ volatile struct
     uint8_t inside; /* hostages still in the prisons */
 } test_stats;
 
+#define TITLE_WAIT 1200 /* frames the title waits for someone before it shows the high scores */
+
 static uint8_t vs; /* the last vsync seen */
-static uint32_t next_extend = 20000;
+static uint8_t to_extend; /* hostages until the next extra chopper */
 static uint32_t clear_bonus = 0;
 static uint16_t lfsr_state = 0xACE1u;
 
@@ -80,49 +80,43 @@ uint8_t rng_range8(uint8_t min, uint8_t max)
 void add_score(uint16_t pts)
 {
     score += pts;
-    if (score >= next_extend) {
+}
+
+/* Extra choppers are for people brought home, not for points, so there is
+ * none to be had by shooting the same tank again and again. */
+void hostage_home(void)
+{
+    saved_count++;
+    add_score(250);
+    if (!--to_extend) {
+        to_extend = EXTEND_EVERY;
         if (lives < 9) {
             lives++;
+            msg_flash("EXTRA CHOPPER!", C_CYAN, 120);
             sfx_player(SFX_EXTEND, SFX_PRI_TOP);
         }
-        next_extend += 20000;
     }
 }
 
-/* The record: its score, and how many people were brought home in that
- * game. Files from before the second was kept have only the score. */
-#define SAVED_UNKNOWN 0xFFFFu
-static uint16_t game_saved;                 /* in all of this game's sectors */
-static uint16_t hiscore_saved = SAVED_UNKNOWN;
-
-static void hiscore_load(void)
+void load_tick(void)
 {
-    hiscore = 10000;
-    int fd = open(HISCORE_FILE, O_RDONLY);
-    if (fd < 0)
+    uint8_t now = ria_vsync();
+    if (now == vs)
         return;
-    uint32_t pts;
-    if (read(fd, &pts, sizeof(pts)) == (int)sizeof(pts)) {
-        hiscore = pts;
-        if (read(fd, &hiscore_saved, sizeof(hiscore_saved)) != (int)sizeof(hiscore_saved))
-            hiscore_saved = SAVED_UNKNOWN;
-    }
-    close(fd);
+    vs = now;
+    music_update();
+    sfx_update();
 }
 
-/* A sector or the game is over: is it a record? */
-static void hiscore_check(void)
+/* This game, in all its sectors, for the high scores. */
+static hs_entry_t game;
+
+/* A sector is over, whichever way. */
+static void tally(void)
 {
-    if (score <= hiscore)
-        return;
-    hiscore = score;
-    hiscore_saved = game_saved;
-    int fd = open(HISCORE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (fd < 0)
-        return;
-    (void)write(fd, &hiscore, sizeof(hiscore));
-    (void)write(fd, &hiscore_saved, sizeof(hiscore_saved));
-    close(fd);
+    game.saved += saved_count;
+    game.lost += lost_count;
+    game.score = score;
 }
 
 /* The logo, on the hostage sprites (there are none on the title): for each
@@ -216,6 +210,20 @@ static void pause_show(void)
     pause_draw();
 }
 
+static void show_hiscores(bool add)
+{
+    gstate = GS_HISCORE;
+    if (add)
+        music_stop(); /* not to hang on a note while the table is saved */
+    msg_clear();
+    hud_map(false);
+    spr_hide_all();
+    level_overlay(OVERLAY_HISCORE);
+    hiscore_open(add ? &game : NULL);
+    music_play("ROM:Title.vgm");
+    load_tick(); /* the load is no dropped frame */
+}
+
 static void enter_title(void)
 {
     title_quit = false;
@@ -230,19 +238,25 @@ static void enter_title(void)
 
     hud_clear();
     hud_map(false);
-    bool known = hiscore_saved != SAVED_UNKNOWN;
-    hud_text(known ? 5 : 11, 0, "HIGH SCORE", C_GOLD);
-    hud_num(known ? 16 : 22, 0, hiscore, 6, C_WHITE);
-    if (known) {
-        hud_text(24, 0, "SAVED", C_LGREEN);
-        hud_num(30, 0, hiscore_saved, hiscore_saved < 100 ? 2 : (hiscore_saved < 1000 ? 3 : 5), C_WHITE);
-    }
+    hud_text(5, 0, "HIGH SCORE", C_GOLD);
+    hud_num(16, 0, hs_table[0].score, 6, C_WHITE);
+    hud_text(24, 0, "SAVED", C_LGREEN);
+    hud_num(30, 0, hs_table[0].saved, hs_table[0].saved < 100 ? 2 : (hs_table[0].saved < 1000 ? 3 : 5), C_WHITE);
     hud_text(3, 1, "ARROWS FLY  Z GUN  C BOMB  X TURN", C_GREY);
     msg_clear();
     msg_center(3, "OPERATION NORTHERN LIGHTS", C_AURORA);
     if (first_level >= LEVEL_BANKS)
         first_level = 0;
     title_level();
+}
+
+/* After a game, or out of one. */
+static void game_left(void)
+{
+    if (hiscore_worthy(score))
+        show_hiscores(true);
+    else
+        enter_title();
 }
 
 static void start_level(uint8_t lvl)
@@ -254,6 +268,7 @@ static void start_level(uint8_t lvl)
     cargo_count = 0;
     current_level = lvl;
 
+    game.sectors++;
     spr_hide_all();
     level_enter(lvl);
     vs = ria_vsync(); /* the load is no dropped frame */
@@ -281,9 +296,9 @@ static void start_level(uint8_t lvl)
 static void enter_play(void)
 {
     score = 0;
-    game_saved = 0;
+    game.saved = game.lost = game.sectors = 0;
     lives = STARTING_LIVES;
-    next_extend = 20000;
+    to_extend = EXTEND_EVERY;
     load_shared("ROM:hostages.bin");
     start_level(1 + first_level);
 }
@@ -297,8 +312,7 @@ static void enter_level_clear(void)
     clear_bonus = (uint32_t)saved_count * 200;
     add_score(clear_bonus);
     hud_update(); /* the last rescue and the bonus, now play has stopped */
-    game_saved += saved_count;
-    hiscore_check();
+    tally();
     msg_clear();
     msg_panel(0, 7, 26);
     msg_center(1, "SECTOR CLEAR!", C_GOLD);
@@ -314,8 +328,7 @@ static void enter_gameover(void)
     gstate = GS_GAMEOVER;
     game_timer = 0;
     hud_update();
-    game_saved += saved_count;
-    hiscore_check();
+    tally();
     music_play_once("ROM:Gameover.vgm");
     msg_clear();
     msg_panel(0, 5, 24);
@@ -336,14 +349,15 @@ static void ambience(int16_t cam_dx)
 int main(void)
 {
     xreg_vga_canvas(CANVAS_320X240);
+    level_overlay(OVERLAY_HISCORE); /* the inits are in it */
     input_init();
     bg_init();
     hud_init();
     spr_init();
-    level_enter(1);
     music_init();
     sfx_init();
     hiscore_load();
+    level_enter(1);
     rng_seed(ria_vsync());
     snow_init();
 
@@ -379,12 +393,32 @@ int main(void)
         msg_tick();
 
         switch (gstate) {
+        case GS_HISCORE:
         case GS_TITLE:
             /* Drift over the battlefield while the title is up. */
             game_timer++;
             camera_x += pan * 6;
             if (camera_x <= 0 || camera_x >= CAMERA_MAX_X)
                 pan = -pan;
+            if (gstate == GS_HISCORE) {
+                compounds_render();
+                uint8_t h = hiscore_update();
+                if (h == HS_NAMED) {
+                    /* Between two tunes, so that nobody hears it wait for the card. */
+                    music_stop();
+                    hiscore_save();
+                    music_play_once("ROM:Victory.vgm");
+                } else if (h == HS_LEAVE) {
+                    enter_title();
+                }
+                break;
+            }
+            if (in_pressed)
+                game_timer = 0;
+            if (game_timer > TITLE_WAIT) {
+                show_hiscores(false);
+                break;
+            }
             title_choice();
             enemies_render();
             compounds_render();
@@ -442,7 +476,8 @@ int main(void)
                 pause_draw();
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
             } else if ((in_pressed & IN_OK) && pause_choice) {
-                enter_title();
+                tally();
+                game_left();
             } else if (in_pressed & (IN_OK | IN_START | IN_BACK)) { /* Start goes on, whatever is chosen */
                 gstate = GS_PLAY;
                 msg_clear();
@@ -466,7 +501,7 @@ int main(void)
             projectiles_render();
             msg_center(6, (game_timer > 90 && (game_timer & 32)) ? "PRESS FIRE" : "", C_WHITE);
             if (game_timer > 90 && (in_pressed & (IN_FIRE | IN_START)))
-                enter_title();
+                game_left();
             break;
         }
 

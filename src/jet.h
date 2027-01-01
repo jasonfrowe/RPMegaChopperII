@@ -170,7 +170,7 @@ static bool jet_hit(int16_t x, int16_t y)
     if (abs(x - jcx) >= 12 + (JET_W - 16) / 2 || abs(y - (j->y + JET_H / 2)) >= 8)
         return false;
     j->state = JET_OFF;
-    add_score(300);
+    add_score(50);
     explosion_spawn(jcx, j->y + JET_H / 2, true);
     return true;
 }

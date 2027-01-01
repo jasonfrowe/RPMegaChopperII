@@ -6,6 +6,7 @@
 #include "xram.h"
 
 #define SFX_OFFSETS
+#include "level.h"
 #include "sfx.h"
 
 /*
@@ -33,7 +34,7 @@ typedef struct
 static channel_t ch_player = {.key_reg = 0xB7};
 static channel_t ch_enemy = {.key_reg = 0xB8};
 
-void sfx_init(void)
+BOOT void sfx_init(void)
 {
     ch_player.priority = ch_enemy.priority = 0;
     int fd = open("ROM:sfx.bin", O_RDONLY);

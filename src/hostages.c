@@ -178,8 +178,7 @@ bool hostages_eaten(int16_t x, uint8_t reach)
 static void saved(hostage_t *h)
 {
     h->state = H_INACTIVE;
-    saved_count++;
-    add_score(250);
+    hostage_home();
     sfx_enemy(SFX_HOSTAGE_SAVED, SFX_PRI_EVENT);
 }
 

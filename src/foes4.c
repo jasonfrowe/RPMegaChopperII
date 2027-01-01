@@ -429,7 +429,7 @@ static bool battery_hit(int16_t x, int16_t y, uint8_t reach)
     site_out[sight.site] = BATTERY_REBUILD;
     sight.site = BATTERIES;
     sight.on = false;
-    add_score(250);
+    add_score(25);
     explosion_spawn(bx, BATTERY_TOP + 8, true);
     return true;
 }
@@ -695,7 +695,7 @@ ENTRY bool foes4_bomb_falling(int16_t x, int16_t y)
             train_stop();
         } else if (c == CAR_GUN && train.gun_out <= GUN_WARN) {
             train.gun_out = GUN_MEND;
-            add_score(250);
+            add_score(25);
             explosion_spawn(car_x(CAR_GUN) + GUN_X, TRAIN_TOP + 6, true);
         } else if (c >= CAR_PRISON) {
             open_door(x, 20);

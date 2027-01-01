@@ -32,7 +32,7 @@ static void layer(mode2_config_t *c, bool wrap, int16_t y, int16_t w, int16_t h,
     c->xram_tile_ptr = tiles;
 }
 
-void bg_init(void)
+BOOT void bg_init(void)
 {
     layer(&far_cfg, true, FAR_Y, FAR_MAP_COLS, FAR_MAP_ROWS, XRAM_MAP_FAR, PAL_FAR, XRAM_TILES_FAR);
     layer(&mid_cfg, true, MID_Y, MID_MAP_COLS, MID_MAP_ROWS, XRAM_MAP_MID, PAL_MID, XRAM_TILES_MID);

@@ -12,8 +12,8 @@ fires at anything in the air, but not within 48 px. A prison with column 0 in `c
 Six searchlights stand between the barracks; the one nearest the middle of the screen sweeps. Half a second in the light, above 80 px, and flak walks in on the
 chopper; speed or getting low is the way out: nothing harms the lamps, as the user wants. Flying the whole way along the top at full speed without dodging lost 11 of 16; 20 px lower, 0 of 16.
 The beam is 14 strips of sprite on plane 1, in place of 14 of the snow's (`spr_beam()`); the engine's wheels turn by swapping two colors.
-Art is `rail.py` (moonlit peaks, a viaduct), `rail_sprites.py`, and fills `ENEMY_IMG_BYTES` to the byte; the ground has no tiles left for more props. **RAM is full: about 100 bytes free.** (The sound effects were packed to fit the jet: `pack()` in gen_sfx.py.) This overlay is the largest, 4.8 KB over the next, so
-another level costs little, but resident code has no room: the title's code in an overlay of its own would make some.
+Art is `rail.py` (moonlit peaks, a viaduct), `rail_sprites.py`, and fills `ENEMY_IMG_BYTES` to the byte; the ground has no tiles left for more props. (The sound effects were packed to fit the jet: `pack()` in gen_sfx.py.) This overlay is the largest, 4.8 KB over the next, so
+another level costs little. About 2 KB of RAM are free.
 Level 1's jets come too (`jet.h`, code that foes1.c and foes4.c each include), once two prisons are open: sitting at an opened
 prison was safe for 30 s, and now lasts 5-7. Its picture takes the place of 20 of this level's hill tiles (`RAILJET_TILES`).
 The user has approved all of it, and it is on `main`. Music: `Stage4.vgm`, style 15 (`railway`), seed 424, the take the user
@@ -21,6 +21,12 @@ picked; they found its high notes annoying and the tune flat, so `_Railway` in a
 
 On the same branch, for every level, asked for by the user after playing: turned round at speed the chopper slows to the backward limit; four hostages wait outside a
 prison and the rest come out only for a landed chopper; passengers take no slot.
+
+**High scores, on `main`, played by the user on the real machine:** points for enemies cut to a tenth or so, an extra chopper for every 40 hostages home
+(`EXTEND_EVERY`) and not for points, and a table of the five best games with initials (`hiscore.c`): points, saved, lost, sectors played. It is in `SAVE:rpmegachopper2.hi`, mark `MC21`,
+and starts afresh: old scores were made with other points, and `chopper2.dat` is no longer read. Its code is overlay H, in the place of the level's enemies, and so is what runs once at
+the start (`BOOT` in level.h), which freed 2 KB. The user hears MegaGammaForce's music hang for a moment on the real machine when its table comes up, so here `load_tick()` plays on between the
+parts of a load, and the file is written only between two tunes. The user hears no slowdown on the real machine; the emulator's files are too fast to show one.
 
 Four sectors, the tundra, the lakes, the strait and the railway, then round again, harder: the user wants more levels as we go, and no ending. SDK 0.47.
 
@@ -40,7 +46,7 @@ Second round, from the user's notes after that, **not yet tried on the real mach
 - More warning on the ground only: tanks and jeeps coming into view hold fire 120 frames (was 60) if the chopper is landed, and it is told 90 frames before.
 - In the air they hold 20 frames, as in the original. (A long hold there let the player fly home low without a shot fired: the user's report.) Jeeps now lead their target.
 - The bar shows choppers in reserve: 2, 1, 0.
-- Hostages duck in under the rotor. START is above QUIT. The high score keeps how many were saved (6 bytes; old 4-byte files still load).
+- Hostages duck in under the rotor. START is above QUIT.
 - To make room for the guns: big explosions 6 to 4, small ones 8 to 7, snowflakes 24 to 22.
 - No dropped frames at 8 MHz; at 4 MHz `soak` drops 19, 31 and 16 (levels 1 to 3) of about 1,440.
 
@@ -76,7 +82,6 @@ Still open, for the user to decide:
    seconds each way over ground with nothing new. Being tried on the strait: prisons of 8 to 24. Also proposed: a bonus for time or for a full sector.
 2. **The lakes may be easier than the tundra**: the cannon and any bomb kill a jeep; a tank needs a bomb from over 60 px. But jeeps come so
    early that a load can't be finished without fighting. Proposal: first jeep at 9 s rather than 7, tougher jeeps or a third one later.
-3. **Points can be farmed.** Tanks (200) are back in 5 s, jeeps 150, worms 300, and every 20,000 points is a chopper; a perfect sector is 30,800. Proposal: less for each one from the same prison.
 
 ## Adding a level: what it takes
 - Art: modules like `strait.py` (three layers) and `strait_sprites.py`, palettes in `pal.py`, an entry in `LEVELS` in `gen_art.py`; the build finds `images/level<N>/`.
@@ -85,6 +90,5 @@ Still open, for the user to decide:
   in CMakeLists.txt the source, the music track and `foreach(n 1 2 3 4)`; `ENTRIES` in ovlcheck.py.
 
 ## Backlog
-- The high score is `chopper2.dat` in the current folder; the other games use `SAVE:`.
 - There is no `tests/run.py` with checks, as the other games have: only `playtest.py`, to be looked at.
 - `campaign` loses a hostage a prison: it lands on them, which is the rule.

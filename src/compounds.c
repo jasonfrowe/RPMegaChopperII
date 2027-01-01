@@ -78,7 +78,7 @@ void compound_open(uint8_t i)
     small_explosion_spawn(DOOR_X(i) + 4, DOOR_TOP + 8);
     small_explosion_spawn(DOOR_X(i) + 28, DOOR_TOP + 20);
     sfx_enemy(SFX_BIG_EXPLODE, SFX_PRI_TOP);
-    add_score(500);
+    add_score(100);
     msg_flash("PRISON BREACHED! LAND TO PICK THEM UP", C_ORANGE, 150);
 }
 

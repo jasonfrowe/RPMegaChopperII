@@ -5,6 +5,7 @@
 #include "game.h"
 #include "hostages.h"
 #include "hud.h"
+#include "level.h"
 #include "player.h"
 #include "sprites.h"
 #include "xram.h"
@@ -59,7 +60,7 @@ static mode1_config_t text_config(int16_t x, int16_t y, int16_t w, int16_t h, ui
 #define M_LINE 3
 #define M_SNOW 4
 
-static void draw_map_box(void)
+BOOT static void draw_map_box(void)
 {
     mode1_4bpp_data_t m[MAP_ROWS][MAP_COLS];
     for (uint8_t c = 0; c < MAP_COLS; c++) {
@@ -70,7 +71,7 @@ static void draw_map_box(void)
         m[2][c].glyph_code = G_MAP_FLOOR;
         m[2][c].bg_fg_index = M_SNOW << 4 | M_LINE;
     }
-    static const uint8_t ends[MAP_ROWS][2] = {
+    static const BOOT_DATA uint8_t ends[MAP_ROWS][2] = {
         {G_MAP_TOP_LEFT, G_MAP_TOP_RIGHT}, {G_MAP_LEFT, G_MAP_RIGHT}, {G_MAP_END_LEFT, G_MAP_END_RIGHT}};
     for (uint8_t r = 0; r < MAP_ROWS; r++)
         for (uint8_t e = 0; e < 2; e++) {
@@ -80,12 +81,12 @@ static void draw_map_box(void)
         }
     xram0_write(XRAM_MAP, m, sizeof(m));
 
-    static const mode1_4bpp_data_t bar[MAP_ROWS] = {
+    static const BOOT_DATA mode1_4bpp_data_t bar[MAP_ROWS] = {
         {G_BAR_TOP, M_BAR << 4 | M_LINE}, {' ', M_BAR << 4 | M_LINE}, {G_BAR_END, M_BAR << 4 | M_LINE}};
     xram0_write(XRAM_BAR, bar, sizeof(bar));
 }
 
-void hud_init(void)
+BOOT void hud_init(void)
 {
     hud_clear();
     msg_clear();

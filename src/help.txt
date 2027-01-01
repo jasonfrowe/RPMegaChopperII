@@ -51,6 +51,10 @@ wreck one before you land. High up, keep out of the searchlights: once
 they have you, flak bursts nearer and nearer. Fly fast, or low. Jets come
 too, once two prisons are open.
 After the last sector it goes round again, harder.
+Points are for people: 250 for each one home and 200 more when the sector
+is clear; 5 to 100 for things destroyed. Every 40 people brought home earn
+an extra chopper. The five best games are kept: the arrows choose your
+initials, fire enters one, Esc or B goes back.
 Backward you fly at half speed. Nothing attacks near the home base, east
 of the border flag. Now and then a blizzard blows in: it's hard to see
 and the wind pushes you about. If the chopper goes down, everyone aboard

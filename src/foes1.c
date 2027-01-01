@@ -72,7 +72,7 @@ ENTRY void foes1_init(vehicle_t *v)
 {
     static const vehicle_t tank = {
         .w = TANK_W, .h = TANK_H, .y = TANK_Y,
-        .speed = TANK_SPEED, .patrol = TANK_PATROL_SPEED, .post = 0, .points = 200,
+        .speed = TANK_SPEED, .patrol = TANK_PATROL_SPEED, .post = 0, .points = 20,
         .pivot_l = TANK_W / 2, .pivot_r = TANK_W / 2, .pivot_y = TANK_PIVOT_Y,
         .anim = 3, .pal = PAL_TANK, .img = XRAM_IMG_TANK, .frame_bytes = TANK_FRAME_BYTES,
         .gun_w = TANKGUN_W, .gun_img = XRAM_IMG_TANKGUN, .gun_bytes = TANKGUN_FRAME_BYTES,
@@ -245,7 +245,7 @@ static bool balloon_hit(int16_t x, int16_t y)
         return false;
     b->falling = true;
     b->vy = ONE_PIXEL;
-    add_score(150);
+    add_score(25);
     small_explosion_spawn(x, y);
     sfx_enemy(SFX_EXPLODE, SFX_PRI_DESTROY);
     return true;

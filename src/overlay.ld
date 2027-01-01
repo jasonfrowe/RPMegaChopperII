@@ -3,6 +3,7 @@
  * share one stretch of RAM, at its end, below the stack. Overlay N is level
  * N's own enemies (foes<N>.c), a file in the ROM (code<N>.bin; see
  * CMakeLists.txt) that level_enter() loads with the level's art.
+ * H is the high scores (hiscore.c).
  *
  * A #pragma clang section puts code there. Nothing outside may use an
  * overlay's code or data unless it is the one loaded; tools/ovlcheck.py
@@ -30,6 +31,7 @@ SECTIONS {
         .ovl2 { *(.ovl2.*) }
         .ovl3 { *(.ovl3.*) }
         .ovl4 { *(.ovl4.*) }
+        .ovlH { *(.ovlH.*) }
     }
     __ovl_end = .;
     __heap_start = .;

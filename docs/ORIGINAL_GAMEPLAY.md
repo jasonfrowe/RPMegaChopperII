@@ -266,7 +266,7 @@ sets each level's pace) keeps the rules above but swaps the enemies:
   and only at a chopper within 100 px across and 100 px up. They hold fire
   after coming into view, and warn, as tanks do. The
   cannon kills one (anywhere on it, low over the ground), and so does any
-  bomb. 150 points.
+  bomb. 10 points.
 - **Rocket turrets instead of the balloon.** One stands on the roof of
   each prison, over the door, and is manned once that prison is opened: a
   32x24 launcher on a sandbag ring, its beacon blinking slowly. It aims
@@ -283,8 +283,8 @@ sets each level's pace) keeps the rules above but swaps the enemies:
   frames (changing speed by 1/8 px/frame each frame, at most 2.5 px/frame
   each way, the chopper's top speed), then flies straight and burns out
   after 150 frames. At most two in the air; 90 to
-  150 frames' reload. The cannon or a bomb wrecks a launcher (250
-  points), rebuilt after 15 s; the cannon also shoots rockets down (50
+  150 frames' reload. The cannon or a bomb wrecks a launcher (25
+  points), rebuilt after 15 s; the cannon also shoots rockets down (5
   points).
 - **Worms instead of jets**, once two prisons are open. Landed away from
   home more than 90 frames, a 2% chance a frame that a worm starts
@@ -292,7 +292,7 @@ sets each level's pace) keeps the rules above but swaps the enemies:
   When it gets under the chopper's middle it bursts up for 56 frames and
   takes a chopper within 16 px that is low enough, and eats any hostage
   on foot within 16 px. Any bomb on its ridge,
-  or the cannon while it is up, kills it (300 points).
+  or the cannon while it is up, kills it (50 points).
 - **Prisons roll vehicles out east** when the spot to the west is in view
   (the original waited), on every level.
 
@@ -318,7 +318,7 @@ The numbers are in `src/foes3.c` and `levels[]` (`src/level.c`).
   a chopper going by at more than 1.5 px/frame they make for a point ahead
   of it (96 px at its top speed), and overshoot when it turns back; under one
   that hovers or drifts they stop, and stay until it is 32 px off, so they can
-  be bombed. The cannon or any bomb kills one. 200 points.
+  be bombed. The cannon or any bomb kills one. 20 points.
 - **A gunship instead of jets**, once two prisons are open. After 1.5 s with
   the chopper 60 px or more above landed height, where the hovercraft can't
   reach, a warning says which side it comes from; it
@@ -327,8 +327,8 @@ The numbers are in `src/foes3.c` and `levels[]` (`src/level.c`).
   1.75), never below row 128. Within 7 px of the chopper's height it fires
   three shots straight ahead, 8 frames apart, at 4.5 px/frame, then not
   for 70 frames. It leaves when the chopper has been below row 128 for 100
-  frames, or crosses the border. Three cannon hits bring it down (50 points
-  each, 400 for the last), or one bomb from above; flying into it destroys both.
+  frames, or crosses the border. Three cannon hits bring it down (10 points
+  each, 100 for the last), or one bomb from above; flying into it destroys both.
   The next can come 15 s later.
 
 ## Level 4, the railway: a prison on a train
@@ -350,14 +350,14 @@ hostages, nearest to farthest, each with a missile site, and a train with 16.
   ground is warned at 360 px, 4 s.
 - **Its gun** is the jeeps', for a chopper within 110 px across and 80 px up to
   its middle, with rounds that fly 116 px and 30 to 70 frames between bursts. A bomb puts it out
-  for 10 s (250 points). In the last 3 s it blinks, there is a warning if it is in
+  for 10 s (25 points). In the last 3 s it blinks, there is a warning if it is in
   view, and it can be bombed again. It holds fire 2 s more for a landed chopper.
 - **Missile sites**, manned from the start, for a chopper in the air at any
   height within 200 px. They hold fire for 40 frames after coming into view. The
   reticle closes at 5 px/frame, locks for 18 frames, and a level 2 rocket leaves straight for the
   chopper, but not while it is within 48 px across: at that range it
   hit before it could be seen. Then 60 to 100 frames' reload. The cannon or a bomb
-  wrecks one (250 points), rebuilt after 10 s.
+  wrecks one (25 points), rebuilt after 10 s.
 - **Searchlights**, six, between the prisons; the nearest to the middle of the
   screen is lit. It leans up to 31 degrees either way. It sees a chopper whose
   middle is more than 80 px up, and follows it, at 1.8 px/frame at the top of the
@@ -368,6 +368,14 @@ hostages, nearest to farthest, each with a missile site, and a train with 16.
 - **Jets**, level 1's, once two prisons are open: a bomber for a chopper
   landed more than 2 s, which is otherwise safe beside a wrecked missile site, and a
   fighter for one up high for 3 s.
+
+## Points and extra choppers, every level
+
+Points are for people: 250 for each hostage home and 200 more when the sector
+is clear. A prison is 100, once; enemies are 5 to 100 (README.md has them
+all), as most come back in seconds. An extra chopper, to 9 at most, is for
+every 40 hostages brought home in a game, never for points, so there is
+nothing to be had by destroying the same tank again and again.
 
 ## Going round again
 

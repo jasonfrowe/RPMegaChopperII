@@ -3,8 +3,8 @@
 
 An overlay (src/overlay.ld) may use the resident program and itself, never another
 overlay: not even a constant, which the linker can move there by merging two that are
-equal. Resident code may call an overlay's entry points, listed here: enemies.c calls
-them once level_enter() has loaded it. Reads the relocations that --emit-relocs keeps.
+equal. Resident code may call an overlay's entry points, listed here: enemies.c (main.c for
+the high scores) calls them once it is loaded. Reads the relocations that --emit-relocs keeps.
 
   tools/ovlcheck.py PROGRAM.elf
 """
@@ -14,6 +14,8 @@ import sys
 
 FOES = ("init", "aim", "fire", "update", "bomb", "bomb_falling", "hit", "seen", "render")
 ENTRIES = {f".ovl{n}": {f"foes{n}_{f}" for f in FOES} for n in (1, 2, 3, 4)}
+ENTRIES[".ovlH"] = {"hiscore_load", "hiscore_open", "hiscore_update", "hiscore_save",
+                    "bg_init", "hud_init", "input_init", "music_init", "sfx_init"}
 EMPTY = {"foes1_bomb", "foes1_bomb_falling", "foes3_bomb", "foes4_aim", "foes4_fire"}  # do nothing, so the compiler drops them
 SHT_SYMTAB, SHT_RELA, SHF_ALLOC, STT_OBJECT, STT_FUNC = 2, 4, 2, 1, 2
 

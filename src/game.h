@@ -80,6 +80,7 @@ extern int16_t door_x[NUM_COMPOUNDS];
 #define MAX_BOMBS 8
 #define TOTAL_HOSTAGES 64 /* in every level, shared out by level->hostages */
 #define STARTING_LIVES 3
+#define EXTEND_EVERY 40 /* hostages brought home for an extra chopper */
 
 typedef enum
 {
@@ -87,7 +88,8 @@ typedef enum
     GS_PLAY,
     GS_PAUSE,
     GS_LEVEL_CLEAR,
-    GS_GAMEOVER
+    GS_GAMEOVER,
+    GS_HISCORE
 } game_state_t;
 
 typedef enum
@@ -98,7 +100,6 @@ typedef enum
 
 extern game_state_t gstate;
 extern uint32_t score;
-extern uint32_t hiscore;
 extern uint8_t lives;
 extern uint8_t current_level;
 extern uint8_t saved_count;
@@ -119,6 +120,10 @@ static inline bool rng_coin(void)
 }
 
 void add_score(uint16_t pts);
+/* One is brought home: the points, and every so many an extra chopper. */
+void hostage_home(void);
+/* Between the parts of a long load: keeps the music playing. */
+void load_tick(void);
 
 /* World x to screen x. */
 static inline int16_t screen_x(int16_t wx)

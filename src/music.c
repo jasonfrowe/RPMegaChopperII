@@ -1,6 +1,7 @@
 #include <rp6502.h>
 #include <stddef.h>
 #include <string.h>
+#include "level.h"
 #include "music.h"
 #include "opl.h"
 #include "vgm.h"
@@ -12,7 +13,7 @@ static vgm_player_t player;
 static const char *current;
 static bool once; /* stop at the end instead of looping */
 
-void music_init(void)
+BOOT void music_init(void)
 {
     memset(&player, 0, sizeof(player));
     player.fd = -1;
@@ -53,7 +54,7 @@ void music_play_once(const char *path)
 void music_update(void)
 {
     bool ended = false;
-    if (player.fd < 0)
+    if (!current) /* not player.fd: that is 0 before music_init() */
         return;
     vgm_update(&player, 735u, &ended);
     if (ended && (once || !vgm_restart(&player)))

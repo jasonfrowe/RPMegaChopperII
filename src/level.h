@@ -34,4 +34,11 @@ extern const level_t *level;
  * another level's is there). The screen goes dark while it loads. */
 void level_enter(uint8_t sector);
 
+#define OVERLAY_HISCORE ('H' - '1')
+/* What runs once, at the start, is in that overlay too, to save RAM. */
+#define BOOT __attribute__((noinline, section(".ovlH.text")))
+#define BOOT_DATA __attribute__((section(".ovlH.rodata")))
+/* Load an overlay, if it isn't the one there. */
+void level_overlay(uint8_t b);
+
 #endif /* LEVEL_H */

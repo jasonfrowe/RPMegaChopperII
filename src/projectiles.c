@@ -153,7 +153,7 @@ static bool rocket_shot(int16_t x, int16_t y)
         shot_t *b = &ebullets[i];
         if (b->active && b->kind == EB_ROCKET && abs(FROM_SUB(b->x) - x) < 7 && abs(FROM_SUB(b->y) - y) < 7) {
             b->active = false;
-            add_score(50);
+            add_score(5);
             return true;
         }
     }

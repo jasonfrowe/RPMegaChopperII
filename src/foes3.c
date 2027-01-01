@@ -213,11 +213,11 @@ static bool gunship_hit(int16_t x, int16_t y, uint8_t hits)
         return false;
     gs.hits += hits;
     if (gs.hits < GS_HITS) {
-        add_score(50);
+        add_score(10);
         sfx_enemy(SFX_EXPLODE, SFX_PRI_DESTROY);
         return true;
     }
-    add_score(400);
+    add_score(100);
     explosion_spawn(FROM_SUB(gs.x), FROM_SUB(gs.y) + GUNSHIP_H / 2, true);
     gunship_gone();
     return true;
@@ -378,7 +378,7 @@ ENTRY void foes3_init(vehicle_t *v)
 {
     static const vehicle_t hover = {
         .w = HOVER_W, .h = HOVER_H, .y = HOVER_Y,
-        .speed = HOVER_SPEED, .patrol = HOVER_PATROL_SPEED, .post = HOVER_POST, .glides = true, .points = 200,
+        .speed = HOVER_SPEED, .patrol = HOVER_PATROL_SPEED, .post = HOVER_POST, .glides = true, .points = 20,
         .range = HOVER_RANGE, .reach = HOVER_REACH,
         .pivot_l = HOVER_PIVOT_X, .pivot_r = HOVER_W - 1 - HOVER_PIVOT_X, .pivot_y = HOVER_Y + 6,
         .anim = 2, .pal = PAL_HOVER, .img = XRAM_IMG_HOVER, .frame_bytes = HOVER_FRAME_BYTES,

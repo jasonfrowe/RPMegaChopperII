@@ -19,14 +19,14 @@ purpose. HANDOFF.md has the current state, the balance review and the backlog. S
 - `python3 tools/flypast.py` (about 70 s): how often tanks, jeeps and hovercraft shoot down a chopper going by. With 12 passes, a difference of 4 is chance. Run it after touching their fire.
 - A script of your own: `{symbol}` is its address; `dump {test_stats} 10` is explained at the top of playtest.py. Hooks: `first_level`,
   `chopper_invulnerable`, `debug_warp_y` then `debug_warp_x`, `debug_kill`, `debug_storm`, `debug_train`.
-- **The high score is `chopper2.dat` in the current folder**, and the one here is the user's. Never run the emulator by hand from this folder: `playtest.py`
-  uses a folder of its own.
+- **The high scores are `SAVE:rpmegachopper2.hi`**: for the emulator, a `.sav` beside the ROM, which is the user's. Never run the emulator by hand without `--save-file`: `playtest.py`
+  uses one of its own. `chopper2.dat` here is the user's old high score: leave it. `scores` is the test for the table.
 
 ## Memory
 - **XRAM is full** (a few bytes left at most; `xram.h` stops the build). Room was made by keeping the sound effects in RAM, and by the logo and the hostages sharing
   a place: `load_shared()` in main.c fills it for the title or for a game. The font's pages have 8 x 32 bytes spare.
 - RAM: each level's enemies are code in an overlay (`foes<N>.c`, `overlay.ld`), loaded by `level_enter()`: all share one place, as large as the largest. The build
-  prints what is free (0.1 KB). An overlay may use itself and resident code only, its entry points are `ENTRY`, its variables and bare strings stay resident:
+  prints what is free (2 KB). Overlay H is the high scores and, marked `BOOT`, what runs once at the start, when it is the one loaded. An overlay may use itself and resident code only, its entry points are `ENTRY`, its variables and bare strings stay resident:
   `foes.h`. `tools/ovlcheck.py` stops the build if one uses another.
 - Each level's enemies, tiles, maps and palettes are a bank, `ROM:level<N>.bin`, loaded by `level_enter()`. All levels share the world layout but for where the prisons stand and how many
   each holds (`compound_cols`, `level->hostages`; 64 in all), and `ENEMY_IMG_BYTES`, the size of the largest set of enemies.

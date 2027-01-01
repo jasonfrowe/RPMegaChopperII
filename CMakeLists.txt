@@ -92,7 +92,7 @@ add_custom_command(TARGET RPMegaChopperII POST_BUILD
     COMMAND ${ART_PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tools/ovlcheck.py $<TARGET_FILE:RPMegaChopperII>.elf
     VERBATIM
 )
-foreach(n 1 2 3 4)
+foreach(n 1 2 3 4 H)
     set(out ${CMAKE_CURRENT_BINARY_DIR}/code${n}.bin)
     add_custom_command(TARGET RPMegaChopperII POST_BUILD
         COMMAND ${CMAKE_OBJCOPY} -O binary --only-section=.ovl${n} $<TARGET_FILE:RPMegaChopperII>.elf ${out}
@@ -118,6 +118,7 @@ target_sources(RPMegaChopperII PRIVATE
     src/foes3.c
     src/foes4.c
     src/fx.c
+    src/hiscore.c
     src/hostages.c
     src/hud.c
     src/input.c

@@ -12,6 +12,8 @@ Built-in scripts (pass the name instead of a file):
   campaign empty every prison and clear the sector
   ambush   sit under fire, without invulnerability
   gameover lose every chopper
+  scores   bring 16 home (the first is due an extra chopper), quit: initials,
+           the table, the machine off and on, and the table on its own
   load     run out of rounds and bombs, and reload at home
   train    level 4 (--stage 4): stop the train, empty it, be run over
   lights   level 4: a searchlight and its flak
@@ -294,6 +296,25 @@ def builtins(level):
             + "".join(place(EAST_DOOR + 84, 160) + "run 200\npoke {debug_kill} 1\nrun 240\n" for _ in range(3))
             + "shot \"{out}/gameover.png\"\ndump {test_stats} 10\n"
         ),
+        # A game good enough for the high scores, left from the pause.
+        "scores": (
+            "run 30\npress z\nrun 2\nrelease z\nrun 30\npoke {chopper_invulnerable} 1\npoke {to_extend} 1\n"
+            + place(EAST_DOOR + 84, 172)
+            + "press a\nrun 2\nrelease a\nrun 4\npress z\nrun 30\nrelease z\nrun 20\n"
+            + sit(EAST_DOOR - 4, 1500, ice) + "press w\nrun 10\nrelease w\n"
+            + place(HOME_X, 150) + "press s\nrun 40\nrelease s\nrun 100\nshot \"{out}/s1_extra.png\"\nrun 700\n"
+            "dump {test_stats} 10\n"
+            + tap("enter") + "run 10\n" + tap("down") + "run 10\n" + tap("enter") + "run 60\nshot \"{out}/s2_new.png\"\n"
+            + tap("up") + "run 10\n" + tap("up") + "run 5\n" + tap("z") + "run 20\n" + tap("down") + "run 5\n"
+            + tap("z") + "run 20\nshot \"{out}/s3_typing.png\"\n" + tap("0x29") + "run 10\n" + tap("down") + "run 5\n"
+            + tap("z") + "run 5\n" + tap("z") + "run 60\nshot \"{out}/s4_table.png\"\n"
+            + tap("z") + "run 60\nshot \"{out}/s5_title.png\"\n"
+            # A game with nothing done goes straight to the title.
+            + tap("z") + "run 60\n" + tap("enter") + "run 10\n" + tap("down") + "run 10\n" + tap("enter")
+            + "run 60\nshot \"{out}/s6_straight.png\"\ndump {lag_frames} 2\n"
+            "sys stop\nload \"{rom}\"\nrun 1300\nshot \"{out}/s7_after_restart.png\"\nrun 700\nshot \"{out}/s8_title.png\"\n"
+            "dump {lag_frames} 2\n"
+        ),
         "soak": (
             "run 30\npress z\nrun 2\nrelease z\npoke {chopper_invulnerable} 1\npoke {debug_storm} 16\n"
             + "".join(
@@ -338,6 +359,8 @@ def main():
         name, plus = m.group(1), m.group(2)
         if name == "out":
             return args.out
+        if name == "rom":
+            return str(ROM)
         if name == "stage":
             return str(args.stage - 1)
         if name not in syms:

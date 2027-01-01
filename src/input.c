@@ -1,6 +1,7 @@
 #include <rp6502.h>
 #include "hidkeys.h"
 #include "input.h"
+#include "level.h"
 #include "xram.h"
 
 uint16_t in_held;
@@ -54,7 +55,7 @@ static const struct
     {3, GAMEPAD_BTN1_START, IN_START},
 };
 
-void input_init(void)
+BOOT void input_init(void)
 {
     xreg_ria_keyboard(XRAM_KEYBOARD);
     xreg_ria_gamepad(XRAM_GAMEPAD);

@@ -81,7 +81,26 @@ The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or
   * **Searchlights** sweep the sky between the prisons. Half a second in the light and flak bursts nearer and nearer: get out of it fast, or fly below 80 px. Nothing puts them out.
   * **Jets** as in sector 1, but once two prisons are open: a bomber if you sit on the ground, a fighter if you stay up high.
 * After the last sector the game goes round again, harder: sooner tanks, jeeps and hovercraft, earlier jets, worms and gunships, thinner ice, a faster train that stands for less time, stronger storms.
-* **Sector clear** when every hostage is home or lost, with a 200-point bonus for each one saved. An extra chopper every 20,000 points. Landing on people kills them, a crash kills everyone aboard, and a sector can be cleared with nobody saved: the score shows it. The high score on the title says how many people were saved in that game.
+* **Sector clear** when every hostage is home or lost, with a 200-point bonus for each one saved. **Every 40 hostages brought home earn an extra chopper**; points don't. Landing on people kills them, a crash kills everyone aboard, and a sector can be cleared with nobody saved: the score shows it.
+
+### Points
+
+| | Points |
+|---|---|
+| A hostage brought home | 250 |
+| For each one saved, when the sector is clear | 200 |
+| A prison opened | 100 |
+| Gunship: each hit, and the last | 10, 100 |
+| Jet, worm | 50 |
+| Mine blimp, missile launcher or site, the train's gun | 25 |
+| Tank, hovercraft | 20 |
+| Jeep | 10 |
+| A rocket shot down | 5 |
+
+### High scores
+The five best games, each with its pilot's three initials, the points, the hostages saved and lost in the whole game, and the sectors played, the last one too. They show after a game that makes the table, also one left from the pause, and on the title when nobody plays for 20 seconds.
+
+To enter initials, any direction chooses a letter (up and right forward, down and left back), fire or **A** (`Z` or `Enter`) enters it, and **B** (`Esc`) goes back one. The table is saved on the Picocomputer's `SAVE:` drive.
 
 ### Status bar
 From the left: the score; the saved, of 64, by a house; the lost, by a cross; and the choppers in reserve, not counting the one you fly: at 0, in orange, this is your last. Under them is a seat for each of the 16 passengers, then the rounds and the bombs left.

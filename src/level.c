@@ -44,25 +44,37 @@ static void read_run(int fd, uint16_t addr, uint16_t n)
             return;
         addr += k;
         n -= k;
+        load_tick();
     }
 }
 
-/* The level's own enemies' code (overlay.ld), over the last level's. */
-static void load_code(uint8_t b)
+/* What is in the overlays' place (overlay.ld): a level's own enemies, by its
+ * bank, or OVERLAY_HISCORE. */
+void level_overlay(uint8_t b)
 {
     extern uint8_t __ovl_start[], __ovl_end[];
     static char name[] = "ROM:code1.bin";
+    static uint8_t there = 0xFF;
+    if (b == there)
+        return;
+    there = b;
     name[8] = (char)('1' + b);
     int fd = open(name, O_RDONLY);
+    uint8_t *to = __ovl_start;
+    int got = -1;
+    if (fd >= 0)
+        while ((got = read(fd, to, (size_t)(__ovl_end - to) > 512 ? 512 : (size_t)(__ovl_end - to))) > 0) {
+            to += got;
+            load_tick();
+        }
     /* Without its code there is no game to go on with. */
-    if (fd < 0 || read(fd, __ovl_start, (size_t)(__ovl_end - __ovl_start)) <= 0)
+    if (to == __ovl_start)
         exit(1);
     close(fd);
 }
 
 static void load_bank(uint8_t b)
 {
-    load_code(b);
     /* Nothing shows while the tiles change: no sprites, and the three
      * layers' palettes cleared to transparent, so the screen is black
      * behind the text. */
@@ -94,6 +106,7 @@ void level_enter(uint8_t sector)
         compound_cols[i] = level_cols[level_theme][i];
         door_x[i] = (int16_t)(compound_cols[i] + DOOR_COL) * 16;
     }
+    level_overlay(level_theme);
     if (loaded != level_theme)
         load_bank(level_theme);
     spr_beam(level_theme == THEME_RAIL);

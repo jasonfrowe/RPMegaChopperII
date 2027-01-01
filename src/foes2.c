@@ -203,7 +203,7 @@ static bool turret_hit(int16_t x, int16_t y, bool bomb)
             continue;
         t->wreck = true;
         t->rebuild = TURRET_REBUILD;
-        add_score(250);
+        add_score(25);
         explosion_spawn(tcx, TURRET_Y + 8, true);
         return true;
     }
@@ -314,7 +314,7 @@ static bool worm_hit(int16_t x, int16_t y, bool bomb)
     if (!hit)
         return false;
     worm.state = WORM_OFF;
-    add_score(300);
+    add_score(50);
     explosion_spawn(wx, GROUND_LINE - 10, true);
     return true;
 }
@@ -323,7 +323,7 @@ ENTRY void foes2_init(vehicle_t *v)
 {
     static const vehicle_t jeep = {
         .w = JEEP_W, .h = JEEP_H, .y = JEEP_Y,
-        .speed = JEEP_SPEED, .patrol = JEEP_PATROL_SPEED, .post = JEEP_POST, .points = 150,
+        .speed = JEEP_SPEED, .patrol = JEEP_PATROL_SPEED, .post = JEEP_POST, .points = 10,
         .range = JEEP_RANGE, .reach = JEEP_REACH,
         .pivot_l = JEEP_PIVOT_X, .pivot_r = JEEP_W - 1 - JEEP_PIVOT_X, .pivot_y = JEEP_PIVOT_Y,
         .anim = 2, .pal = PAL_JEEP, .img = XRAM_IMG_JEEP, .frame_bytes = JEEP_FRAME_BYTES,
