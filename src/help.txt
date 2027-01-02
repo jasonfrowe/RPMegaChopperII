@@ -10,7 +10,8 @@ Turn left, right Q, E           LB, RB
 Pause            Enter / P /Esc Start
 Menus            Enter, Esc     A, B
 
-The pause has the way to the title, and the title has QUIT.
+The pause has the way to the title. Started from a launcher, the
+title has QUIT, which goes back to it.
 
 HOW TO PLAY
 On the title screen, left and right pick the sector to start in.

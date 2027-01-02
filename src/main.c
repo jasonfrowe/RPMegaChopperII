@@ -173,12 +173,16 @@ static void title_level(void)
 
 /* What fire does on the title: up and down choose. */
 static bool title_quit;
+/* QUIT is there only if a launcher started us: without one, exit() stops a MiSTer, a Pocket, RetroArch or a web page for good */
+static bool launched;
 
 static void title_choice(void)
 {
     bool on = !(game_timer & 16);
     msg_text(5, 5, on && !title_quit ? ">" : " ", C_GOLD);
     msg_text(7, 5, "START", title_quit ? C_GREY : C_WHITE);
+    if (!launched)
+        return;
     msg_text(5, 7, on && title_quit ? ">" : " ", C_GOLD);
     msg_text(7, 7, "QUIT", title_quit ? C_WHITE : C_GREY);
 }
@@ -348,6 +352,7 @@ static void ambience(int16_t cam_dx)
 
 int main(void)
 {
+    launched = ria_attr_get(RIA_ATTR_LAUNCHER) > 0;
     xreg_vga_canvas(CANVAS_320X240);
     level_overlay(OVERLAY_HISCORE); /* the inits are in it */
     input_init();
@@ -426,10 +431,10 @@ int main(void)
                 first_level = (uint8_t)((first_level + (in_pressed & IN_LEFT ? LEVEL_BANKS - 1 : 1)) % LEVEL_BANKS);
                 title_level();
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
-            } else if (in_pressed & (IN_UP | IN_DOWN)) {
+            } else if (launched && (in_pressed & (IN_UP | IN_DOWN))) {
                 title_quit = !title_quit;
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
-            } else if (in_pressed & IN_BACK) { /* it only points there: nobody leaves by accident */
+            } else if (launched && (in_pressed & IN_BACK)) { /* it only points there: nobody leaves by accident */
                 title_quit = true;
                 sfx_player(SFX_HOSTAGE_BOARD, SFX_PRI_EVENT);
             } else if (in_pressed & (IN_OK | IN_START)) {

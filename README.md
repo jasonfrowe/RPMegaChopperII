@@ -48,7 +48,8 @@ As pilot of the experimental **SuperChopper**, your mission is to:
 | **Pause** | `Enter` / `P` / `Esc` | **Start** |
 | **Menus: choose, back** | `Enter`, `Esc` | **A**, **B** |
 
-The pause has RESUME and TITLE SCREEN. On the title, up and down choose START or QUIT, one above the other.
+The pause has RESUME and TITLE SCREEN. Started from a launcher, such as the [Arcade](https://github.com/jasonfrowe/RP6502_Arcade),
+the title also has QUIT under START, which goes back to it.
 
 ### How to play
 * **Pick a sector** on the title screen with left and right; the title flies over it. Press fire to start there.
