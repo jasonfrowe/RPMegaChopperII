@@ -41,9 +41,9 @@ As pilot of the experimental **SuperChopper**, your mission is to:
 | Action | Keyboard | Gamepad |
 | :--- | :--- | :--- |
 | **Fly** | Arrow keys / `W` `A` `S` `D` | D-pad / left stick |
-| **Fire the cannon** | `Z`, `J` or `Space` | **A** / **RT** |
+| **Fire the cannon** | `Z`, `J` or `Space` | **X** / **RT** |
 | **Drop a bomb** | `C` or `L` | **B** / **LT** |
-| **Turn to the other side** | `X` or `K` | **X** |
+| **Turn to the other side** | `X` or `K` | **A** |
 | **Turn left, turn right** | `Q`, `E` | **LB**, **RB** |
 | **Pause** | `Enter` / `P` / `Esc` | **Start** |
 | **Menus: choose, back** | `Enter`, `Esc` | **A**, **B** |

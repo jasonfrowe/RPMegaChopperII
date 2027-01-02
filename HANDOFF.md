@@ -1,10 +1,15 @@
 # Handoff: 2027-01-01
 
 ## State
+Everything is on `main`, pushed, and in the web player; no work is under way. `controls`, `level4` and `highscores` are merged, and can go when the user says so.
+Four sectors, the tundra, the lakes, the strait and the railway, then round again, harder: the user wants more levels as we go, and no ending. SDK 0.47.
+Next, nothing is agreed: see "Still open" under the balance review. A note for MegaGammaForce about its music, from the high scores' work, is in its HANDOFF.md, not committed there.
+
 Controls and load, played and approved by the user: a button each for the cannon and the bombs, both working whichever way the chopper faces; one press
 turns it right round; 60 rounds and 8 bombs (`MAX_ROUNDS`, `MAX_BOMBS`), made up on the helipad. Why the load: holding fire while flying low killed everything.
+Since then, asked for by the user: on the gamepad X fires and A turns (they were the other way round). On the menus both choose. The keyboard is as it was.
 
-**Branch `level4`, the Railway, played and approved by the user:** an armoured train (`foes4.c`) runs between two tunnels on one track and is the fourth prison, 16 of the 64. A
+**Level 4, the Railway, played and approved by the user:** an armoured train (`foes4.c`) runs between two tunnels on one track and is the fourth prison, 16 of the 64. A
 bomb on the track or the engine stops it for 20 s; then its door can be blown open and the hostages get off there. Its engine runs over hostages on the track and a
 landed or very low chopper. Its gun car (110 px across, 80 up) is out for 10 s after a bomb; for the last 3 s it blinks, with a
 warning, and can be bombed again (`playtest.py traingun`). Each barracks has a missile site on the roof, manned from the start: it
@@ -16,30 +21,22 @@ Art is `rail.py` (moonlit peaks, a viaduct), `rail_sprites.py`, and fills `ENEMY
 another level costs little. About 2 KB of RAM are free.
 Level 1's jets come too (`jet.h`, code that foes1.c and foes4.c each include), once two prisons are open: sitting at an opened
 prison was safe for 30 s, and now lasts 5-7. Its picture takes the place of 20 of this level's hill tiles (`RAILJET_TILES`).
-The user has approved all of it, and it is on `main`. Music: `Stage4.vgm`, style 15 (`railway`), seed 424, the take the user
+Music: `Stage4.vgm`, style 15 (`railway`), seed 424, the take the user
 picked; they found its high notes annoying and the tune flat, so `_Railway` in arcade.py brings the lead down under G5 and moves the pad under it.
 
-On the same branch, for every level, asked for by the user after playing: turned round at speed the chopper slows to the backward limit; four hostages wait outside a
+With level 4, but for every level, asked for by the user after playing: turned round at speed the chopper slows to the backward limit; four hostages wait outside a
 prison and the rest come out only for a landed chopper; passengers take no slot.
 
-**High scores, on `main`, played by the user on the real machine:** points for enemies cut to a tenth or so, an extra chopper for every 40 hostages home
+**High scores, played by the user on the real machine:** points for enemies cut to a tenth or so, an extra chopper for every 40 hostages home
 (`EXTEND_EVERY`) and not for points, and a table of the five best games with initials (`hiscore.c`): points, saved, lost, sectors played. It is in `SAVE:rpmegachopper2.hi`, mark `MC21`,
 and starts afresh: old scores were made with other points, and `chopper2.dat` is no longer read. Its code is overlay H, in the place of the level's enemies, and so is what runs once at
 the start (`BOOT` in level.h), which freed 2 KB. The user hears MegaGammaForce's music hang for a moment on the real machine when its table comes up, so here `load_tick()` plays on between the
 parts of a load, and the file is written only between two tunes. The user hears no slowdown on the real machine; the emulator's files are too fast to show one.
 
-Four sectors, the tundra, the lakes, the strait and the railway, then round again, harder: the user wants more levels as we go, and no ending. SDK 0.47.
-
 First round (the user tried it on the real machine and likes the new screen and hostages):
 - A new status bar and map, framed messages, 14-frame hostages, a new explosion, `playtest.py` repaired.
 
-Third round, level 3, agreed with the user: played once by them on the real machine; music approved, no verdict yet on the gunship:
-- The strait: prison ships in pack ice at dawn, hovercraft, a gunship, thin ice. The rules and numbers are in `docs/ORIGINAL_GAMEPLAY.md`.
-- Prisons of 24, 20, 12 and 8, on this level only, to see how it goes. The user's decision: breaking ice kills the hostages on it too.
-- Each level's enemies are now an overlay. Levels 1 and 2 play as before (checked against the build from before the split).
-- `Stage3.vgm`: the same style as Stage 1 and 2, made of their instruments. Two other takes are in `music/scratch/` (seeds 303, 326).
-
-Second round, from the user's notes after that, **not yet tried on the real machine**:
+Second round, from the user's notes after that; in every build they have played on the real machine since, with no complaint:
 - The chopper is redrawn from a small 3D model (`heli.py`), slimmer, above all from the front. Its hit box is unchanged. Tracers leave at the angle it tilts.
 - Tanks and jeeps have a separate gun sprite with 8 angles. It turns to the launch it has picked, and shots leave from its mouth. The guns replaced
   the barrels in `tank.png` and `jeep.png`; the hulls are as they were.
@@ -49,6 +46,12 @@ Second round, from the user's notes after that, **not yet tried on the real mach
 - Hostages duck in under the rotor. START is above QUIT.
 - To make room for the guns: big explosions 6 to 4, small ones 8 to 7, snowflakes 24 to 22.
 - No dropped frames at 8 MHz; at 4 MHz `soak` drops 19, 31 and 16 (levels 1 to 3) of about 1,440.
+
+Third round, level 3, agreed with the user: played on the real machine; music approved. The gunship was too little of a threat, and comes from lower since (balance review):
+- The strait: prison ships in pack ice at dawn, hovercraft, a gunship, thin ice. The rules and numbers are in `docs/ORIGINAL_GAMEPLAY.md`.
+- Prisons of 24, 20, 12 and 8, to see how uneven ones go; the railway has them too (24, 16, 8, and the train's 16). The user's decision: breaking ice kills the hostages on it too.
+- Each level's enemies are now an overlay. Levels 1 and 2 play as before (checked against the build from before the split).
+- `Stage3.vgm`: the same style as Stage 1 and 2, made of their instruments. Two other takes are in `music/scratch/` (seeds 303, 326).
 
 ## Balance review
 **Decided by the user: landing kills hostages, a crash kills all aboard, a sector may be cleared with nobody saved. They stay.**
@@ -79,7 +82,7 @@ or 80 px, hovering or crossing: shot down 0 of 24 before, 24 of 24 now, in 4-5 s
 
 Still open, for the user to decide:
 1. **No reason to choose anything.** A prison holds 16 and so does the chopper: four identical trips. Flying alone is about 2.4 minutes of a sector, and the farthest prison is 27
-   seconds each way over ground with nothing new. Being tried on the strait: prisons of 8 to 24. Also proposed: a bonus for time or for a full sector.
+   seconds each way over ground with nothing new. Tried on the strait and the railway: prisons of 8 to 24. Also proposed: a bonus for time or for a full sector.
 2. **The lakes may be easier than the tundra**: the cannon and any bomb kill a jeep; a tank needs a bomb from over 60 px. But jeeps come so
    early that a load can't be finished without fighting. Proposal: first jeep at 9 s rather than 7, tougher jeeps or a third one later.
 
@@ -87,7 +90,7 @@ Still open, for the user to decide:
 - Art: modules like `strait.py` (three layers) and `strait_sprites.py`, palettes in `pal.py`, an entry in `LEVELS` in `gen_art.py`; the build finds `images/level<N>/`.
 - Limits: 214 far, 224 hill and 192 ground tiles; the enemies' pictures in 3,944 bytes (XRAM is full); an overlay of up to 10.3 KB costs nothing.
 - Code: `foes<N>.c` with every function in `FOES_DECLARE`, `.ovl<N>` in overlay.ld, a case in `FOES` and `FOES_RETURN` (enemies.c); a `THEME_` and rows in `levels[]`;
-  in CMakeLists.txt the source, the music track and `foreach(n 1 2 3 4)`; `ENTRIES` in ovlcheck.py.
+  in CMakeLists.txt the source, the music track and `foreach(n 1 2 3 4 H)`; `ENTRIES` in ovlcheck.py.
 
 ## Backlog
 - There is no `tests/run.py` with checks, as the other games have: only `playtest.py`, to be looked at.
