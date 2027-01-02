@@ -45,9 +45,10 @@ static const struct
     uint8_t mask;
     uint16_t bits;
 } padmap[] = {
-    {2, GAMEPAD_BTN0_A, IN_FIRE | IN_OK},
+    /* A and X both choose on the menus: A by custom, X because the prompts say FIRE */
+    {2, GAMEPAD_BTN0_A, IN_ROTATE | IN_OK},
     {2, GAMEPAD_BTN0_B, IN_BOMB | IN_BACK},
-    {2, GAMEPAD_BTN0_X, IN_ROTATE},
+    {2, GAMEPAD_BTN0_X, IN_FIRE | IN_OK},
     {2, GAMEPAD_BTN0_L1, IN_FACE_L},
     {2, GAMEPAD_BTN0_R1, IN_FACE_R},
     {3, GAMEPAD_BTN1_L2, IN_BOMB},

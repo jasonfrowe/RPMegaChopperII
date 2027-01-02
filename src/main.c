@@ -496,7 +496,7 @@ int main(void)
             projectiles_update();
             projectiles_render();
             msg_center(7, (game_timer > 90 && (game_timer & 32)) ? "PRESS FIRE FOR THE NEXT SECTOR" : "", C_WHITE);
-            if (game_timer > 90 && (in_pressed & (IN_FIRE | IN_START)))
+            if (game_timer > 90 && (in_pressed & (IN_FIRE | IN_OK | IN_START)))
                 start_level(current_level + 1);
             break;
 
@@ -505,7 +505,7 @@ int main(void)
             projectiles_update();
             projectiles_render();
             msg_center(6, (game_timer > 90 && (game_timer & 32)) ? "PRESS FIRE" : "", C_WHITE);
-            if (game_timer > 90 && (in_pressed & (IN_FIRE | IN_START)))
+            if (game_timer > 90 && (in_pressed & (IN_FIRE | IN_OK | IN_START)))
                 game_left();
             break;
         }

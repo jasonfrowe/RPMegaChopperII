@@ -3,9 +3,9 @@ A helicopter rescue game for the Picocomputer 6502.
 
                  Keyboard       Gamepad
 Fly              Arrows / WASD  D-pad / left stick
-Fire             Z / J / Space  A or RT
+Fire             Z / J / Space  X or RT
 Bomb             C / L          B or LT
-Turn             X / K          X
+Turn             X / K          A
 Turn left, right Q, E           LB, RB
 Pause            Enter / P /Esc Start
 Menus            Enter, Esc     A, B
